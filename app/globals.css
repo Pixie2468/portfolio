@@ -1,26 +1,124 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  /* Warm archival paper & deep charcoal ink */
+  --atlas-canvas: #f7f4ec;
+  --atlas-surface: #fffdf8;
+  --atlas-surface-muted: #efeae0;
+  --atlas-ink: #171c19;
+  --atlas-ink-muted: #656d68;
+  --atlas-ink-subtle: #525a55;
+  --atlas-rule: #dcd5c7;
+  --atlas-rule-strong: #bfb6a4;
+
+  /* Primary Accent: Blueprint Cobalt */
+  --atlas-accent: #1a47c4;
+  --atlas-accent-ink: #163b9e;
+  --atlas-accent-soft: #6f8ee0;
+  --atlas-highlight: #e6eefc;
+
+  /* Surgical Signal Accent: Vermilion (bugs, errors, NDA redaction) */
+  --atlas-signal: #b83518;
+  --atlas-signal-ink: #9e2b12;
+  --atlas-signal-wash: #fceae5;
+
+  /* Deep terminal charcoal for CLI & span inspectors */
+  --atlas-terminal: #141917;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--atlas-canvas);
+  --color-surface: var(--atlas-surface);
+  --color-surface-muted: var(--atlas-surface-muted);
+  --color-ink: var(--atlas-ink);
+  --color-ink-muted: var(--atlas-ink-muted);
+  --color-ink-subtle: var(--atlas-ink-subtle);
+  --color-rule: var(--atlas-rule);
+  --color-rule-strong: var(--atlas-rule-strong);
+
+  --color-accent: var(--atlas-accent);
+  --color-accent-ink: var(--atlas-accent-ink);
+  --color-accent-soft: var(--atlas-accent-soft);
+  --color-highlight: var(--atlas-highlight);
+
+  --color-signal: var(--atlas-signal);
+  --color-signal-ink: var(--atlas-signal-ink);
+  --color-signal-wash: var(--atlas-signal-wash);
+
+  --color-terminal: var(--atlas-terminal);
+
+  --font-heading: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  background-color: var(--atlas-canvas);
+  color: var(--atlas-ink);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--atlas-canvas);
+  color: var(--atlas-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--atlas-highlight);
+  color: var(--atlas-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 2px;
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(26, 71, 196, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(26, 71, 196, 0.055) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.blueprint-dots {
+  background-image: radial-gradient(rgba(23, 28, 25, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.redact-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(184, 53, 24, 0.08),
+    rgba(184, 53, 24, 0.08) 5px,
+    rgba(252, 234, 229, 0.35) 5px,
+    rgba(252, 234, 229, 0.35) 11px
+  );
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  transform: translateY(-160%);
+  background-color: var(--atlas-ink);
+  color: var(--atlas-surface);
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  transition: transform 150ms ease-out;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
