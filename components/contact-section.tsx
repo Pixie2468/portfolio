@@ -33,18 +33,18 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
         <div className="grid grid-cols-1 gap-10 border border-rule bg-surface p-6 sm:p-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-7">
             <p className="font-mono text-xs font-medium text-accent-ink">
-              CONTACT · {siteConfig.owner.toUpperCase()}
+              CONTACT · {siteConfig.location.toUpperCase()}
             </p>
             <h2
               id="contact-heading"
               className="mt-4 max-w-[19ch] font-serif text-3xl font-normal italic leading-[1.1] text-balance text-ink sm:text-4xl lg:text-[2.75rem]"
             >
-              Notes, questions, or engineering conversations.
+              Get in touch.
             </h2>
             <p className="mt-5 max-w-[50ch] text-base leading-relaxed text-pretty text-ink-subtle">
-              If you want to discuss systems architecture, AI tooling,
-              open-source work, or any project documented in this atlas, direct
-              email is the simplest way to reach me.
+              Reach out by email for backend or AI/ML roles, collaborations,
+              custom software projects via AP Labz, or questions about anything
+              here.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -81,9 +81,20 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
 
           <div className="lg:col-span-5 lg:border-l lg:border-rule lg:pl-8">
             <p className="font-mono text-xs font-medium text-ink-subtle">
-              ELSEWHERE &amp; RESUME
+              LINKS &amp; RESUME
             </p>
             <ul className="mt-4 divide-y divide-rule border-t border-b border-rule text-sm">
+              {siteConfig.phone ? (
+                <li className="flex items-center justify-between gap-4 py-3.5">
+                  <span className="font-medium text-ink">Phone</span>
+                  <a
+                    href={`tel:${siteConfig.phone}`}
+                    className="font-mono text-xs text-accent-ink hover:text-ink tabular-nums"
+                  >
+                    {siteConfig.phone}
+                  </a>
+                </li>
+              ) : null}
               <li className="flex items-center justify-between gap-4 py-3.5">
                 <span className="font-medium text-ink">GitHub</span>
                 {siteConfig.links.github ? (
@@ -93,7 +104,9 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-mono text-xs text-accent-ink hover:text-ink"
                   >
-                    <span>Open</span>
+                    <span>
+                      {siteConfig.links.github.replace(/^https?:\/\/(www\.)?/, "")}
+                    </span>
                     <ArrowUpRightIcon className="size-3.5" />
                   </a>
                 ) : (
@@ -114,7 +127,9 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-mono text-xs text-accent-ink hover:text-ink"
                   >
-                    <span>Open</span>
+                    <span>
+                      {siteConfig.links.linkedin.replace(/^https?:\/\/(www\.)?/, "")}
+                    </span>
                     <ArrowUpRightIcon className="size-3.5" />
                   </a>
                 ) : (
@@ -126,6 +141,22 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
                   </a>
                 )}
               </li>
+              {siteConfig.links.aplabz ? (
+                <li className="flex items-center justify-between gap-4 py-3.5">
+                  <span className="font-medium text-ink">AP Labz</span>
+                  <a
+                    href={siteConfig.links.aplabz}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-xs text-accent-ink hover:text-ink"
+                  >
+                    <span>
+                      {siteConfig.links.aplabz.replace(/^https?:\/\/(www\.)?/, "")}
+                    </span>
+                    <ArrowUpRightIcon className="size-3.5" />
+                  </a>
+                </li>
+              ) : null}
               <li className="flex items-center justify-between gap-4 py-3.5">
                 <span className="font-medium text-ink">Resume</span>
                 {siteConfig.links.resume ? (

@@ -82,7 +82,7 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
       <div className="flex flex-col gap-3 border-y border-rule bg-surface px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
           <span className="border border-accent/35 bg-highlight px-2 py-0.5 font-medium text-accent-ink">
-            ILLUSTRATIVE DEMO
+            SAMPLE TRACE
           </span>
           <span className="text-ink-subtle tabular-nums">
             {scenario.traceId} · {scenario.totalDuration}
@@ -143,7 +143,7 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
             <div className="flex items-center justify-between border-b border-surface/15 px-3 py-2 font-mono text-xs">
               <span className="inline-flex items-center gap-2 text-accent-soft">
                 <TerminalIcon className="size-3.5" />
-                <span>ragops cli (demo)</span>
+                <span>ragops cli</span>
               </span>
               <span className="text-canvas/60 tabular-nums">{scenario.traceId}</span>
             </div>
@@ -197,7 +197,7 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
           {/* Interactive Latency Waterfall */}
           <div role="tablist" aria-label="RAG pipeline trace stages" className="space-y-1.5">
             <p className="font-mono text-xs text-ink-subtle">
-              SPAN WATERFALL (CLICK TO INSPECT)
+              SPAN WATERFALL
             </p>
             {scenario.stages.map((item, index) => {
               const active = index === stageIndex;
@@ -298,7 +298,7 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
           </div>
         </div>
 
-        {/* Right: Explanation + Darsh's note + JSON span */}
+        {/* Right: Explanation + note + JSON span */}
         <div className="xl:col-span-7 xl:border-l xl:border-rule xl:pl-7">
           <AnimatePresence mode="wait">
             <motion.div
@@ -319,11 +319,11 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
                 <span className="text-ink-subtle">{stage.latencyLabel}</span>
                 {stage.status === "error" ? (
                   <span className="bg-signal px-2 py-0.5 font-medium text-surface">
-                    SILENT BUG
+                    FAIL
                   </span>
                 ) : stage.status === "warn" ? (
                   <span className="border border-rule-strong bg-surface-muted px-2 py-0.5 text-ink">
-                    WARNING
+                    WARN
                   </span>
                 ) : (
                   <span className="border border-accent/30 bg-highlight px-2 py-0.5 text-accent-ink">
@@ -343,7 +343,7 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
 
               <div className="border-l-2 border-accent bg-highlight/55 px-4 py-3">
                 <p className="font-mono text-xs font-medium text-accent-ink">
-                  DEBUGGING NOTE
+                  CLI NOTE
                 </p>
                 <p className="mt-1 font-serif text-base italic leading-snug text-ink">
                   &ldquo;{stage.cliNote}&rdquo;
@@ -353,7 +353,7 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
                 <div className="sm:col-span-5">
                   <p className="font-mono text-xs font-medium text-signal-ink">
-                    WHAT BREAKS HERE
+                    FAILURE MODE
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-pretty text-ink-subtle">
                     {stage.failureMode}
@@ -374,10 +374,6 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
           </AnimatePresence>
         </div>
       </div>
-
-      <p className="font-mono text-xs text-ink-subtle">
-        Representative demo trace data — not live production metrics.
-      </p>
     </div>
   );
 

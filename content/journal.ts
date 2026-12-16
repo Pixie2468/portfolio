@@ -20,9 +20,11 @@ export interface JournalEntry {
   title: string;
   category: string;
   publishedAt: string;
+  updatedAt?: string;
   displayDate: string;
   readingTime: string;
   standfirst: string;
+  keywords?: string[];
   relatedProjectSlug?: string;
   sections: JournalSection[];
 }

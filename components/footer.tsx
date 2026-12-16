@@ -10,7 +10,7 @@ export function Footer() {
             {siteConfig.owner}
           </p>
           <p className="mt-1 text-sm text-ink-subtle">
-            {siteConfig.role}
+            {siteConfig.role} · {siteConfig.location}
           </p>
         </div>
 
@@ -24,6 +24,52 @@ export function Footer() {
               {item.label}
             </Link>
           ))}
+          {siteConfig.links.github ? (
+            <a
+              href={siteConfig.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-subtle transition-colors duration-150 hover:text-accent-ink"
+            >
+              GitHub
+            </a>
+          ) : null}
+          {siteConfig.links.linkedin ? (
+            <a
+              href={siteConfig.links.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-subtle transition-colors duration-150 hover:text-accent-ink"
+            >
+              LinkedIn
+            </a>
+          ) : null}
+          {siteConfig.links.aplabz ? (
+            <a
+              href={siteConfig.links.aplabz}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-subtle transition-colors duration-150 hover:text-accent-ink"
+            >
+              AP Labz
+            </a>
+          ) : null}
+          {siteConfig.links.resume ? (
+            <a
+              href={siteConfig.links.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-subtle transition-colors duration-150 hover:text-accent-ink"
+            >
+              Resume
+            </a>
+          ) : null}
+          <a
+            href="/feed.xml"
+            className="text-ink-subtle transition-colors duration-150 hover:text-accent-ink"
+          >
+            RSS
+          </a>
           <a
             href={`mailto:${siteConfig.email}`}
             className="font-mono text-xs text-accent-ink underline underline-offset-4 hover:text-ink"

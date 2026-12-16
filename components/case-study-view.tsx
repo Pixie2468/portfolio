@@ -6,6 +6,7 @@ import {
 import { getProjectTone } from "@/lib/atlas-colors";
 import { cn } from "@/lib/cn";
 import { ArchitectureDiagram } from "./architecture-diagram";
+import { Breadcrumbs } from "./breadcrumbs";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -17,13 +18,13 @@ import { SystemTrace } from "./system-trace";
 const TOC_ITEMS = [
   { id: "overview", code: "01", label: "Overview" },
   { id: "problem", code: "02", label: "Problem" },
-  { id: "approach", code: "03", label: "Technical approach" },
-  { id: "architecture", code: "04", label: "Architecture" },
-  { id: "decisions", code: "05", label: "Engineering decisions" },
-  { id: "challenges", code: "06", label: "Challenges & trade-offs" },
-  { id: "results", code: "07", label: "Results & status" },
-  { id: "improvements", code: "08", label: "What could improve" },
-  { id: "links", code: "09", label: "Links & references" },
+  { id: "approach", code: "03", label: "Architecture" },
+  { id: "architecture", code: "04", label: "Diagram" },
+  { id: "decisions", code: "05", label: "Decisions" },
+  { id: "challenges", code: "06", label: "Trade-offs" },
+  { id: "results", code: "07", label: "Outcome" },
+  { id: "improvements", code: "08", label: "Next steps" },
+  { id: "links", code: "09", label: "Links" },
 ] as const;
 
 export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
@@ -37,15 +38,15 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
         <div className={cn("h-1 w-full", tone.bgClass)} aria-hidden="true" />
         <div className="mx-auto max-w-6xl px-5 pt-10 pb-12 sm:px-8 md:pt-14 md:pb-16 lg:px-10">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <Link
-              href="/work"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle transition-colors duration-150 hover:text-ink"
-            >
-              <ArrowLeftIcon className="size-3.5" />
-              <span>All case files</span>
-            </Link>
+            <Breadcrumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Work", href: "/work" },
+                { label: project.title },
+              ]}
+            />
             <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-subtle tabular-nums">
-              <span className="text-accent-ink">CASE {project.index}</span>
+              <span className="text-accent-ink">PROJECT {project.index}</span>
               <span>/</span>
               <span>{project.status}</span>
             </div>
@@ -58,7 +59,7 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
                 {project.confidential ? (
                   <span className="inline-flex items-center gap-1.5 border border-signal/40 bg-signal-wash px-2 py-0.5 text-signal-ink">
                     <LockIcon className="size-3" />
-                    <span>Anonymized under NDA</span>
+                    <span>NDA</span>
                   </span>
                 ) : null}
               </div>
@@ -71,7 +72,7 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
             </div>
 
             <div className="lg:col-span-4 lg:border-l lg:border-rule lg:pl-6">
-              <p className="font-mono text-xs text-ink-subtle">FOCUS AREAS</p>
+              <p className="font-mono text-xs text-ink-subtle">STACK &amp; FOCUS</p>
               <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ink">
                 {project.focusTags.map((tag) => (
                   <li key={tag}>{tag}</li>
@@ -88,11 +89,11 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
           {/* Desktop sticky section rail */}
           <aside className="hidden lg:col-span-3 lg:block">
             <nav
-              aria-label="Case study sections"
+              aria-label="Project sections"
               className="sticky top-24 border-l border-rule pl-4"
             >
               <p className="mb-3 font-mono text-xs text-ink-subtle">
-                CASE FILE INDEX
+                SECTIONS
               </p>
               <ol className="space-y-2 text-xs">
                 {TOC_ITEMS.map((item) => (
@@ -118,14 +119,12 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
               <div className="border border-rule-strong bg-surface-muted p-5 text-sm leading-relaxed text-ink">
                 <p className="flex items-center gap-2 font-mono text-xs text-accent-ink">
                   <LockIcon className="size-3.5" />
-                  <span>CONFIDENTIALITY NOTICE</span>
+                  <span>NDA SUMMARY</span>
                 </p>
                 <p className="mt-2 text-pretty text-ink-subtle">
-                  This engagement is covered by a non-disclosure agreement. Only
-                  generalized engineering concepts, architectural boundaries, and
-                  non-proprietary trade-offs are documented below. No client data,
-                  screenshots, datasets, or internal implementation details are
-                  shared.
+                  This work was delivered under a client non-disclosure agreement.
+                  Client identity, camera locations, datasets, model weights, and
+                  internal schemas are omitted.
                 </p>
               </div>
             ) : null}
@@ -133,7 +132,7 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
             {/* 01 Overview */}
             <section id="overview" className="scroll-mt-24 space-y-4">
               <p className="font-mono text-xs text-accent-ink tabular-nums">
-                01 / PROJECT OVERVIEW
+                01 / OVERVIEW
               </p>
               <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
                 Overview
@@ -156,10 +155,10 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
               className="scroll-mt-24 border-t border-rule pt-12 space-y-4"
             >
               <p className="font-mono text-xs text-accent-ink tabular-nums">
-                02 / PROBLEM STATEMENT
+                02 / PROBLEM
               </p>
               <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
-                Problem being addressed
+                What it solves
               </h2>
               <p className="max-w-[65ch] text-base leading-relaxed text-pretty text-ink sm:text-lg">
                 {project.problem.statement}
@@ -187,10 +186,10 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
             >
               <div className="space-y-3">
                 <p className="font-mono text-xs text-accent-ink tabular-nums">
-                  03 / TECHNICAL APPROACH
+                  03 / ARCHITECTURE
                 </p>
                 <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
-                  System structure
+                  How it&apos;s structured
                 </h2>
                 <p className="max-w-[65ch] text-base leading-relaxed text-pretty text-ink-subtle">
                   {project.approach.summary}
@@ -223,10 +222,10 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
             >
               <div className="space-y-2">
                 <p className="font-mono text-xs text-accent-ink tabular-nums">
-                  04 / ARCHITECTURE ILLUSTRATION
+                  04 / SYSTEM DIAGRAM
                 </p>
                 <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
-                  Blueprint view
+                  Data &amp; control flow
                 </h2>
               </div>
               <ArchitectureDiagram
@@ -244,14 +243,14 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
               >
                 <div className="space-y-2">
                   <p className="font-mono text-xs text-accent-ink">
-                    INTERACTIVE WALKTHROUGH · DEMO TRACE
+                    INTERACTIVE TRACE
                   </p>
                   <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
                     Trace a request through the pipeline
                   </h2>
                   <p className="max-w-[65ch] text-sm leading-relaxed text-ink-subtle sm:text-base">
-                    Step through six representative stages to inspect what metadata
-                    RAGOps captures and how grounding warnings surface.
+                    Step through the spans to see what RAGOps logs and how
+                    chunking or coverage bugs get flagged.
                   </p>
                 </div>
                 <SystemTrace embedded />
@@ -264,10 +263,10 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
               className="scroll-mt-24 border-t border-rule pt-12 space-y-5"
             >
               <p className="font-mono text-xs text-accent-ink tabular-nums">
-                05 / ENGINEERING DECISIONS
+                05 / DECISIONS
               </p>
               <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
-                Key architectural choices
+                Key design choices
               </h2>
               <div className="divide-y divide-rule border-t border-b border-rule">
                 {project.decisions.map((decision, index) => (
@@ -298,10 +297,10 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
               className="scroll-mt-24 border-t border-rule pt-12 space-y-5"
             >
               <p className="font-mono text-xs text-accent-ink tabular-nums">
-                06 / CHALLENGES &amp; TRADE-OFFS
+                06 / TRADE-OFFS
               </p>
               <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
-                Where complexity showed up
+                Hard parts &amp; fixes
               </h2>
               <div className="space-y-4">
                 {project.challenges.map((item) => (
@@ -326,10 +325,10 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
               className="scroll-mt-24 border-t border-rule pt-12 space-y-4"
             >
               <p className="font-mono text-xs text-accent-ink tabular-nums">
-                07 / VERIFIED RESULTS &amp; STATUS
+                07 / OUTCOME
               </p>
               <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
-                Outcomes
+                What shipped
               </h2>
               <p className="max-w-[65ch] border-l-2 border-accent pl-4 text-sm leading-relaxed text-ink-subtle">
                 {project.results.statusNote}
@@ -356,10 +355,10 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
               className="scroll-mt-24 border-t border-rule pt-12 space-y-4"
             >
               <p className="font-mono text-xs text-accent-ink tabular-nums">
-                08 / FUTURE WORK
+                08 / NEXT STEPS
               </p>
               <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
-                What could be improved
+                What I&apos;d improve next
               </h2>
               <ol className="divide-y divide-rule border-t border-b border-rule">
                 {project.improvements.map((item, index) => (
@@ -382,7 +381,7 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
               className="scroll-mt-24 border-t border-rule pt-12 space-y-4"
             >
               <p className="font-mono text-xs text-accent-ink tabular-nums">
-                09 / LINKS &amp; REFERENCES
+                09 / LINKS
               </p>
               <h2 className="font-heading text-2xl font-medium text-ink sm:text-3xl">
                 Project links
@@ -407,7 +406,7 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
                           rel="noopener noreferrer"
                           className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink underline underline-offset-4 hover:text-ink"
                         >
-                          <span>Open external link</span>
+                          <span>Open link</span>
                           <ArrowUpRightIcon className="size-3.5" />
                         </a>
                       ) : (
@@ -415,13 +414,13 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
                           href={item.href}
                           className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink underline underline-offset-4 hover:text-ink"
                         >
-                          <span>Open walkthrough</span>
+                          <span>Open</span>
                           <ArrowRightIcon className="size-3.5" />
                         </Link>
                       )
                     ) : (
                       <span className="mt-4 font-mono text-xs text-ink-subtle">
-                        Not publicly linked
+                        Not public
                       </span>
                     )}
                   </div>
@@ -433,7 +432,7 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
 
         {/* Previous / Next Case Study */}
         <nav
-          aria-label="Adjacent case studies"
+          aria-label="Adjacent projects"
           className="mt-20 grid grid-cols-1 gap-4 border-t border-rule pt-8 sm:grid-cols-2"
         >
           <Link
@@ -442,7 +441,7 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
           >
             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle">
               <ArrowLeftIcon className="size-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-              <span>Previous case</span>
+              <span>Previous project</span>
             </span>
             <p className="mt-2 font-heading text-lg font-medium text-ink">
               {previous.index} · {previous.title}
@@ -454,7 +453,7 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
             className="group border border-rule bg-surface p-5 text-left transition-colors duration-150 hover:border-accent sm:text-right"
           >
             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle">
-              <span>Next case</span>
+              <span>Next project</span>
               <ArrowRightIcon className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
             </span>
             <p className="mt-2 font-heading text-lg font-medium text-ink">

@@ -17,8 +17,9 @@ export function ArchitectureDiagram({
     <figure className="border border-rule bg-surface p-3.5 sm:p-4">
       <div className="blueprint-grid overflow-hidden border border-rule bg-canvas/75">
         {kind === "ragops" ? <RagOpsDiagram /> : null}
-        {kind === "nourisher" ? <NourisHerDiagram /> : null}
+        {kind === "dearai" ? <DearAiDiagram /> : null}
         {kind === "cctv" ? <CctvDiagram /> : null}
+        {kind === "ml-utils" ? <MlUtilsDiagram /> : null}
         {kind === "ap-labz" ? <ApLabzDiagram /> : null}
         {kind === "auto" ? <AutoLayersDiagram layers={layers} /> : null}
       </div>
@@ -123,14 +124,14 @@ function RagOpsDiagram() {
     <svg
       viewBox="0 0 640 240"
       role="img"
-      aria-label="Conceptual RAGOps architecture showing Query, Retrieval, Context, and Generation stages feeding a Span Capture Bus, Automated Evaluation, CLI, and Web Dashboard."
+      aria-label="RAGOps architecture showing Query, Hybrid Retrieval, Context, and Generation feeding Span Telemetry, 5-Stage Evaluation, CLI, and Dashboard."
       className="block h-auto w-full"
     >
       {[
         { x: 24, label: "01 Query", sub: "trace root", fill: "#FFFDF8", stroke: "#171C19" },
-        { x: 176, label: "02 Retrieve", sub: "top-k chunks", fill: "#E6EEFC", stroke: "#1A47C4" },
-        { x: 328, label: "03 Context", sub: "rank & budget", fill: "#FFFDF8", stroke: "#171C19" },
-        { x: 480, label: "04 Generate", sub: "model call", fill: "#E6EEFC", stroke: "#1A47C4" },
+        { x: 176, label: "02 Hybrid", sub: "vector + lexical", fill: "#E6EEFC", stroke: "#1A47C4" },
+        { x: 328, label: "03 Context", sub: "rank & policy", fill: "#FFFDF8", stroke: "#171C19" },
+        { x: 480, label: "04 Generate", sub: "model & citations", fill: "#E6EEFC", stroke: "#1A47C4" },
       ].map((box, index) => (
         <g key={box.label}>
           <rect x={box.x} y={34} width="132" height="58" fill={box.fill} stroke={box.stroke} strokeWidth="1.25" />
@@ -152,15 +153,15 @@ function RagOpsDiagram() {
       ))}
 
       <line x1="90" y1="124" x2="546" y2="124" stroke="#1A47C4" strokeWidth="1.5" />
-      <rect x="232" y="114" width="176" height="20" fill="#1A47C4" />
+      <rect x="224" y="114" width="192" height="20" fill="#1A47C4" />
       <text x="320" y="128" fontSize="10" textAnchor="middle" fill="#FFFDF8" className="font-mono">
-        STRUCTURED SPAN BUS
+        SPAN &amp; LATENCY TELEMETRY
       </text>
 
       {[
-        { x: 36, label: "Automated Evaluation", sub: "grounding & coverage", accent: "#B83518" },
-        { x: 236, label: "CLI Surface", sub: "local inspect & diff", accent: "#1A47C4" },
-        { x: 436, label: "Web Dashboard", sub: "trace timeline & spans", accent: "#171C19" },
+        { x: 36, label: "5-Stage Eval", sub: "citations & approval", accent: "#B83518" },
+        { x: 236, label: "CLI Inspector", sub: "local trace diffs", accent: "#1A47C4" },
+        { x: 436, label: "Web Dashboard", sub: "waterfall & queues", accent: "#171C19" },
       ].map((surface) => (
         <g key={surface.label}>
           <line x1={surface.x + 84} y1={134} x2={surface.x + 84} y2={160} stroke="#171C19" strokeWidth="1" />
@@ -178,27 +179,27 @@ function RagOpsDiagram() {
   );
 }
 
-function NourisHerDiagram() {
+function DearAiDiagram() {
   return (
     <svg
       viewBox="0 0 640 240"
       role="img"
-      aria-label="Conceptual NourisHer architecture separating Client UI, Backend API Layer, RAG Retrieval Layer, LLM Gateway, and Cloud Runtime."
+      aria-label="DearAI Backend architecture connecting WebSocket Client, FastAPI and Go API with JWT auth, FalkorDB Graph RAG, and Vertex AI Gemini."
       className="block h-auto w-full"
     >
       <rect x="28" y="64" width="128" height="108" fill="#FFFDF8" stroke="#C9C2B4" strokeWidth="1" />
       <rect x="28" y="64" width="128" height="24" fill="#EFEAE0" stroke="#C9C2B4" strokeWidth="1" />
       <text x="40" y="80" fontSize="10" fill="#525A55" className="font-mono">
-        CLIENT
+        TRANSPORT
       </text>
       <text x="40" y="114" fontSize="13" fontWeight="600" fill="#171C19" className="font-heading">
-        Web App
+        WebSockets
       </text>
       <text x="40" y="132" fontSize="10" fill="#525A55" className="font-mono">
-        guided flows
+        real-time turns
       </text>
       <text x="40" y="148" fontSize="10" fill="#525A55" className="font-mono">
-        fallback states
+        JWT sessions
       </text>
 
       <line x1="156" y1="118" x2="196" y2="118" stroke="#1A47C4" strokeWidth="1.5" />
@@ -207,23 +208,23 @@ function NourisHerDiagram() {
       <rect x="196" y="42" width="168" height="152" fill="#E6EEFC" stroke="#1A47C4" strokeWidth="1.5" />
       <rect x="196" y="42" width="168" height="26" fill="#1A47C4" />
       <text x="208" y="59" fontSize="10" fill="#FFFDF8" className="font-mono">
-        BACKEND ORCHESTRATION
+        BACKEND SERVICES
       </text>
       <text x="208" y="92" fontSize="13" fontWeight="600" fill="#171C19" className="font-heading">
-        API &amp; Guard Layer
+        FastAPI &amp; Go
       </text>
       <line x1="208" y1="106" x2="352" y2="106" stroke="#6F8EE0" strokeWidth="1" />
       <text x="208" y="126" fontSize="10" fill="#171C19" className="font-mono">
-        · input validation
+        · JWT validation
       </text>
       <text x="208" y="144" fontSize="10" fill="#171C19" className="font-mono">
-        · prompt assembly
+        · graph lookup
       </text>
       <text x="208" y="162" fontSize="10" fill="#171C19" className="font-mono">
-        · timeouts &amp; errors
+        · prompt assembly
       </text>
       <text x="208" y="180" fontSize="10" fill="#171C19" className="font-mono">
-        · state contracts
+        · stream dispatch
       </text>
 
       <line x1="364" y1="74" x2="412" y2="74" stroke="#1A47C4" strokeWidth="1.25" />
@@ -231,9 +232,9 @@ function NourisHerDiagram() {
       <line x1="364" y1="178" x2="412" y2="178" stroke="#171C19" strokeWidth="1.25" />
 
       {[
-        { y: 42, label: "Curated RAG Store", sub: "chunks · embeddings", fill: "#FFFDF8", stroke: "#1A47C4" },
-        { y: 98, label: "Model Gateway", sub: "grounded generation", fill: "#FFFDF8", stroke: "#C9C2B4" },
-        { y: 154, label: "Cloud Infrastructure", sub: "config · storage · logs", fill: "#FFFDF8", stroke: "#C9C2B4" },
+        { y: 42, label: "FalkorDB Graph RAG", sub: "persistent entity memory", fill: "#FFFDF8", stroke: "#1A47C4" },
+        { y: 98, label: "Vertex AI (Gemini)", sub: "grounded generation", fill: "#FFFDF8", stroke: "#C9C2B4" },
+        { y: 154, label: "Session Store", sub: "auth & turn state", fill: "#FFFDF8", stroke: "#C9C2B4" },
       ].map((item) => (
         <g key={item.label}>
           <rect x="412" y={item.y} width="198" height="44" fill={item.fill} stroke={item.stroke} strokeWidth="1.25" />
@@ -254,7 +255,7 @@ function CctvDiagram() {
     <svg
       viewBox="0 0 640 220"
       role="img"
-      aria-label="Anonymized high-level reference diagram for real-time computer vision monitoring with redacted external stream and operator review boundaries."
+      aria-label="High-level NDA-safe diagram for multi-location CCTV monitoring showing redacted feeds, CNN/ResNet inference, operational dashboard, and GCP data warehouse."
       className="block h-auto w-full"
     >
       <rect
@@ -267,16 +268,16 @@ function CctvDiagram() {
         strokeWidth="1.25"
         strokeDasharray="6 4"
       />
-      <rect x="36" y="12" width="244" height="20" fill="#B83518" />
+      <rect x="36" y="12" width="212" height="20" fill="#B83518" />
       <text x="46" y="25" fontSize="9.5" fill="#FFFDF8" className="font-mono">
-        NDA · GENERALIZED REFERENCE ONLY
+        NDA · HIGH-LEVEL REFERENCE
       </text>
 
       {[
-        { x: 38, title: "Input Stream", sub: "[REDACTED]", fill: "#FCEAE5", stroke: "#B83518", dashed: true },
-        { x: 184, title: "CNN Inference", sub: "frame inference", fill: "#FFFDF8", stroke: "#1A47C4", dashed: false },
-        { x: 330, title: "Event Filtering", sub: "temporal filter", fill: "#FFFDF8", stroke: "#171C19", dashed: false },
-        { x: 476, title: "Operator View", sub: "[REDACTED UI]", fill: "#FCEAE5", stroke: "#B83518", dashed: true },
+        { x: 38, title: "CCTV Feeds", sub: "[REDACTED]", fill: "#FCEAE5", stroke: "#B83518", dashed: true },
+        { x: 184, title: "CNN / ResNet", sub: "fire · crowd · work", fill: "#FFFDF8", stroke: "#1A47C4", dashed: false },
+        { x: 330, title: "Ops Dashboard", sub: "alerts & events", fill: "#FFFDF8", stroke: "#171C19", dashed: false },
+        { x: 476, title: "GCP Warehouse", sub: "backup & history", fill: "#E6EEFC", stroke: "#1A47C4", dashed: false },
       ].map((block, index) => (
         <g key={block.title}>
           <rect
@@ -305,7 +306,53 @@ function CctvDiagram() {
       ))}
 
       <text x="320" y="182" textAnchor="middle" fontSize="9.5" fill="#9E2B12" className="font-mono">
-        No proprietary topology, datasets, weights, or deployment specifics depicted.
+        Client sites, datasets, model weights, and internal schemas withheld under NDA.
+      </text>
+    </svg>
+  );
+}
+
+function MlUtilsDiagram() {
+  const steps = [
+    { x: 34, code: "01", title: "Datasets", sub: "loaders & splits", fill: "#FFFDF8", stroke: "#C9C2B4" },
+    { x: 182, code: "02", title: "Train Loop", sub: "PyTorch core", fill: "#E6EEFC", stroke: "#1A47C4" },
+    { x: 330, code: "03", title: "Evaluate", sub: "shared metrics", fill: "#FFFDF8", stroke: "#C9C2B4" },
+    { x: 478, code: "04", title: "Plugins", sub: "custom hooks", fill: "#FFFDF8", stroke: "#171C19" },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 640 210"
+      role="img"
+      aria-label="ML_Utils PyTorch library design linking Datasets, Training Loop, Evaluation, and Plugin Extensions."
+      className="block h-auto w-full"
+    >
+      {steps.map((step, index) => (
+        <g key={step.code}>
+          <rect x={step.x} y={54} width="132" height="72" fill={step.fill} stroke={step.stroke} strokeWidth="1.25" />
+          <text x={step.x + 12} y={76} fontSize="10" fill="#163B9E" className="font-mono">
+            {step.code}
+          </text>
+          <text x={step.x + 12} y={96} fontSize="13.5" fontWeight="600" fill="#171C19" className="font-heading">
+            {step.title}
+          </text>
+          <text x={step.x + 12} y={114} fontSize="9.5" fill="#525A55" className="font-mono">
+            {step.sub}
+          </text>
+          {index < 3 ? (
+            <g>
+              <line x1={step.x + 132} y1={90} x2={step.x + 148} y2={90} stroke="#1A47C4" strokeWidth="1.25" />
+              <polygon points={`${step.x + 148},90 ${step.x + 142},86 ${step.x + 142},94`} fill="#1A47C4" />
+            </g>
+          ) : null}
+        </g>
+      ))}
+
+      <path d="M 544 126 L 544 164 L 248 164 L 248 126" fill="none" stroke="#1A47C4" strokeWidth="1.25" strokeDasharray="4 3" />
+      <polygon points="248,126 244,133 252,133" fill="#1A47C4" />
+      <rect x="304" y="154" width="184" height="20" fill="#E6EEFC" stroke="#1A47C4" strokeWidth="1" />
+      <text x="396" y="168" fontSize="9.5" textAnchor="middle" fill="#163B9E" className="font-mono">
+        LIFECYCLE HOOKS
       </text>
     </svg>
   );
@@ -313,17 +360,17 @@ function CctvDiagram() {
 
 function ApLabzDiagram() {
   const steps = [
-    { x: 34, code: "01", title: "Scope", sub: "goals & limits", fill: "#FFFDF8", stroke: "#C9C2B4", text: "#171C19" },
-    { x: 182, code: "02", title: "Architect", sub: "clean modules", fill: "#FFFDF8", stroke: "#C9C2B4", text: "#171C19" },
-    { x: 330, code: "03", title: "Ship", sub: "usable build", fill: "#E6EEFC", stroke: "#1A47C4", text: "#171C19" },
-    { x: 478, code: "04", title: "Harden", sub: "real feedback", fill: "#FFFDF8", stroke: "#C9C2B4", text: "#171C19" },
+    { x: 34, code: "01", title: "Scope", sub: "workflow map", fill: "#FFFDF8", stroke: "#C9C2B4", text: "#171C19" },
+    { x: 182, code: "02", title: "Build", sub: "API & UI", fill: "#FFFDF8", stroke: "#C9C2B4", text: "#171C19" },
+    { x: 330, code: "03", title: "Automate", sub: "agents & jobs", fill: "#E6EEFC", stroke: "#1A47C4", text: "#171C19" },
+    { x: 478, code: "04", title: "Ship", sub: "Docker & cloud", fill: "#FFFDF8", stroke: "#C9C2B4", text: "#171C19" },
   ];
 
   return (
     <svg
       viewBox="0 0 640 210"
       role="img"
-      aria-label="AP Labz product engineering cycle: Scope, Architect, Ship, and Harden with continuous feedback return."
+      aria-label="AP Labz delivery workflow: Scope, Build, Automate, and Ship."
       className="block h-auto w-full"
     >
       {steps.map((step, index) => (
@@ -349,9 +396,9 @@ function ApLabzDiagram() {
 
       <path d="M 544 126 L 544 164 L 100 164 L 100 126" fill="none" stroke="#1A47C4" strokeWidth="1.25" strokeDasharray="4 3" />
       <polygon points="100,126 96,133 104,133" fill="#1A47C4" />
-      <rect x="234" y="154" width="172" height="20" fill="#E6EEFC" stroke="#1A47C4" strokeWidth="1" />
+      <rect x="242" y="154" width="156" height="20" fill="#E6EEFC" stroke="#1A47C4" strokeWidth="1" />
       <text x="320" y="168" fontSize="9.5" textAnchor="middle" fill="#163B9E" className="font-mono">
-        ITERATE FROM EVIDENCE
+        APLABZ.IN DELIVERY
       </text>
     </svg>
   );

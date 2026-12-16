@@ -12,20 +12,20 @@ export function CurrentlyExploring() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="font-mono text-xs font-medium text-accent-ink">
-              LOG · CURRENTLY EXPLORING
+              CURRENTLY
             </p>
             <h2
               id="currently-exploring-heading"
               className="mt-2 font-heading text-3xl font-semibold text-balance text-ink"
             >
-              Active threads on{" "}
+              What I&apos;m working on{" "}
               <span className="font-serif font-normal italic text-accent-ink">
-                my desk.
+                right now.
               </span>
             </h2>
             <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-pretty text-ink-subtle">
-              Experiments, reading topics, and engineering questions I am
-              working through right now.
+              Active internship work, open-source tools, and backend builds in
+              progress.
             </p>
           </div>
 

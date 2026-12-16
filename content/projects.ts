@@ -3,8 +3,9 @@ import type { SystemDomainId } from "./systems-map";
 
 export type ProjectDiagramKind =
   | "ragops"
-  | "nourisher"
+  | "dearai"
   | "cctv"
+  | "ml-utils"
   | "ap-labz"
   | "auto";
 
@@ -55,6 +56,9 @@ export interface ProjectCaseStudy {
   accentTone?: "accent" | "signal" | "ink";
   domains: Array<SystemDomainId | string>;
   focusTags: string[];
+  keywords?: string[];
+  codeLanguage?: string;
+  license?: string;
   diagramKind?: ProjectDiagramKind;
   diagramCaption?: string;
   preview?: ProjectPreview;

@@ -3,448 +3,578 @@
     "slug": "ragops",
     "index": "01",
     "title": "RAGOps",
-    "tagline": "An open-source debugging and evaluation tool for AI search (RAG) pipelines.",
-    "summary": "Helps developers trace where an AI answer went wrong across document retrieval, prompt context, and model generation — usable from both a CLI and a web dashboard.",
-    "category": "Open Source · AI/ML Tooling & Backend",
-    "status": "Active engineering project",
+    "tagline": "MIT-licensed CLI and web dashboard for LLM tracing and five-stage RAG evaluation.",
+    "summary": "Built to see why a RAG answer went wrong across hybrid-vector retrieval, source-policy citations, generation, human-approval queues, and latency telemetry.",
+    "category": "Open Source · AI Tooling",
+    "status": "MIT Open Source",
     "accentTone": "accent",
     "domains": ["intelligence", "systems", "infrastructure", "products"],
     "focusTags": [
       "LLM Tracing",
-      "Automated Evaluation",
-      "RAG Pipelines",
-      "Observability",
-      "CLI & Web Dashboard"
+      "5-Stage RAG Eval",
+      "Hybrid-Vector Retrieval",
+      "Source-Policy Citations",
+      "CLI & Dashboard"
     ],
+    "keywords": [
+      "RAGOps",
+      "RAG observability",
+      "LLM tracing",
+      "hybrid-vector retrieval",
+      "RAG evaluation pipeline",
+      "AI developer tools"
+    ],
+    "codeLanguage": "Python",
+    "license": "MIT",
     "diagramKind": "ragops",
-    "diagramCaption": "FIG. 01 — Conceptual RAGOps capture path spanning pipeline spans, evaluation checks, CLI workflows, and inspection UI.",
+    "diagramCaption": "RAGOps trace flow from query normalization and hybrid-vector retrieval through five-stage evaluation, approval queues, CLI, and dashboard.",
     "preview": {
       "type": "cli",
-      "title": "ragops cli (sample output)",
-      "subtitle": "trace debug",
-      "code": "$ ragops inspect demo-trc-07e9d --evals\n01.query      19ms   OK    normalized=true\n02.retrieve  149ms   WARN  score=0.78 clipped_chunk=#12\n03.context    28ms   WARN  missing_neighbor=#13\n04.generate  816ms   FAIL  wrong scope in answer\n05.evaluate  210ms   FAIL  scope_mismatch(staging)"
+      "title": "ragops inspect demo-trc-07e9d --evals",
+      "subtitle": "cli output",
+      "code": "$ ragops inspect demo-trc-07e9d --evals\n01.query      19ms   OK    normalized=true\n02.retrieve  149ms   WARN  hybrid_score=0.78 clipped_chunk=#12\n03.context    28ms   WARN  missing_neighbor=#13\n04.generate  816ms   FAIL  citation_scope_mismatch\n05.evaluate  210ms   QUEUE routed=human_approval"
     },
     "overview": [
-      "Retrieval-Augmented Generation systems rarely break in a single obvious place. An answer that looks confident can come from a missed retrieval chunk, an over-trimmed context window, a prompt regression, or a quiet model swap.",
-      "RAGOps approaches that debugging problem from an observability standpoint: capture structured traces across each stage of a RAG run, pair them with automated evaluation checks, and inspect failures through either a terminal-first CLI or a web dashboard."
+      "Most RAG bugs don't raise an exception. The API returns 200 OK with a confident answer built on a stale chunk, a missing neighbor paragraph, or an ignored source policy.",
+      "RAGOps is an MIT-licensed CLI and dashboard I built to trace LLM runs end to end and run a five-stage evaluation pipeline over them. It tracks hybrid-vector retrieval candidates, source-policy citations, latency telemetry, and routes low-confidence outputs into human-approval queues."
     ],
     "problem": {
-      "statement": "Most RAG prototypes stop at a notebook or demo script, leaving teams guessing when answer quality drifts.",
+      "statement": "When a RAG answer goes wrong, inspecting only the prompt and final response doesn't tell you which stage broke.",
       "points": [
-        "Final outputs hide whether a failure originated in retrieval, context assembly, or generation.",
-        "Manual spot-checking does not scale when prompts, chunking strategies, or embedding models change.",
-        "Developers need quick local feedback in the CLI alongside deeper visual inspection for multi-step traces."
+        "Retrieval scores can look high even when fixed-width chunking splits a sentence right before an exception clause.",
+        "Without source-policy citation checks, models sound authoritative even when they drift outside allowed documents.",
+        "Reviewing runs only in a browser slows down local iteration, while terminal-only logs make long retrieved passages hard to read."
       ]
     },
     "approach": {
-      "summary": "Model every pipeline execution as an inspectable trace made of discrete, linked spans — separating data capture from evaluation logic and presentation.",
+      "summary": "Split every request into explicit trace spans and run a five-stage evaluation loop over the recorded payloads, exposed through both a CLI and a web UI.",
       "layers": [
         {
-          "label": "Trace Capture",
-          "detail": "Record incoming query metadata, retrieved candidate chunks, assembled context payloads, model parameters, and stage timings as linked spans."
+          "label": "Span & Latency Telemetry",
+          "detail": "Captures query metadata, hybrid-vector retrieval ranks, assembled prompt context, model parameters, and per-stage latency."
         },
         {
-          "label": "Automated Evaluation",
-          "detail": "Evaluate retrieval relevance, context grounding, and answer quality as decoupled checks that attach structured scores and notes to existing traces."
+          "label": "Hybrid-Vector Retrieval",
+          "detail": "Logs lexical and vector candidates together so rank shifts and clipped chunk boundaries show up immediately."
         },
         {
-          "label": "CLI Workflow",
-          "detail": "Provide a developer-friendly terminal path for inspecting runs, triggering evaluations, and iterating locally without leaving the editor loop."
+          "label": "5-Stage Eval & Policy Citations",
+          "detail": "Checks retrieval coverage, context integrity, source-policy citations, grounding, and routes uncertain runs to a human-approval queue."
         },
         {
-          "label": "Web Dashboard",
-          "detail": "Surface trace timelines, context inspections, and evaluation breakdowns in a clear browser interface designed for debugging regressions."
+          "label": "CLI & Web Dashboard",
+          "detail": "Terminal commands for quick local inspection and diffs, paired with a browser timeline for reading full chunks and approval queues."
         }
       ]
     },
     "decisions": [
       {
-        "title": "Span-based trace model over flat logs",
-        "rationale": "Separating query, retrieval, context processing, generation, and evaluation into explicit parent-child spans lets engineers pinpoint which stage regressed instead of scanning raw prompt dumps.",
-        "tradeoff": "Structured spans require more upfront schema discipline than appending unstructured text logs."
+        "title": "Model runs as parent-child spans instead of flat logs",
+        "rationale": "Separating query, retrieval, context assembly, generation, and evaluation lets you pinpoint whether a regression happened in the index, the splitter, or the model.",
+        "tradeoff": "Requires keeping a strict trace schema across pipeline stages rather than dumping unstructured log lines."
       },
       {
-        "title": "Decoupling evaluation from generation",
-        "rationale": "Running automated evaluators as a distinct phase keeps primary response flows simpler and allows checks to be re-run when rubrics or judge prompts evolve.",
-        "tradeoff": "Evaluation signals arrive slightly later than synchronous assertions, so teams have to distinguish online latency from offline scoring."
+        "title": "Route edge cases to human-approval queues",
+        "rationale": "Automated checks catch policy and grounding mismatches, but ambiguous or high-stakes responses still benefit from a clear review queue before release.",
+        "tradeoff": "Adds queue state management alongside synchronous request tracing."
       },
       {
-        "title": "Dual CLI and web dashboard surfaces",
-        "rationale": "Local iteration favors concise CLI commands and diffable outputs, while debugging dense retrieved context benefits from a spatial web timeline.",
-        "tradeoff": "Maintaining two surfaces requires shared data contracts so terminal output and dashboard views never disagree."
+        "title": "Keep the CLI and dashboard on one shared data model",
+        "rationale": "Developers want fast CLI checks while tuning chunking locally, and a visual diff view when debugging long retrieved documents.",
+        "tradeoff": "Any new metric or eval field has to be designed once in the core layer so both surfaces stay in sync."
       }
     ],
     "challenges": [
       {
-        "challenge": "Balancing trace completeness with storage weight",
-        "handling": "Capturing full prompt text and every retrieved chunk quickly bloats traces, so separating metadata headers from expandable stage payloads keeps inspection readable."
+        "challenge": "Trace size vs. readability",
+        "handling": "Storing full retrieved chunks on every run grows fast, so stage metadata stays compact in summary views while full payloads expand on demand."
       },
       {
-        "challenge": "Making automated evaluation signals trustworthy",
-        "handling": "LLM-based or heuristic scores can mislead if treated as ground truth without context; presenting checks alongside the underlying evidence keeps humans in control of diagnosis."
-      },
-      {
-        "challenge": "Keeping instrumentation unobtrusive",
-        "handling": "An observability layer should never become the hardest part of a pipeline to maintain, pushing the design toward clear stage boundaries and minimal boilerplate."
+        "challenge": "Noisy evaluation scores",
+        "handling": "Instead of hiding behind a single pass/fail number, every evaluation flag links directly to the retrieved source text and citation rule that triggered it."
       }
     ],
     "results": {
-      "statusNote": "No external production benchmarks or unverified adoption numbers are listed here. Verified capabilities focus on architectural clarity and end-to-end workflow design.",
+      "statusNote": "MIT-licensed open-source project on GitHub with an interactive trace walkthrough embedded below.",
       "items": [
-        "Unified conceptual model linking stage-level RAG traces with automated evaluation records.",
-        "Complementary CLI and web dashboard workflows supporting both local debugging and deeper inspection.",
-        "Interactive six-stage Trace a System walkthrough available directly inside this portfolio using clearly labeled representative sample data."
+        "Five-stage RAG evaluation pipeline covering retrieval, context assembly, source-policy citations, generation, and human review.",
+        "Hybrid-vector retrieval tracing paired with per-stage latency telemetry.",
+        "Working CLI inspection commands and web trace waterfall backed by a single schema."
       ]
     },
     "improvements": [
-      "Add regression diffing across saved evaluation datasets to compare chunking and prompt revisions side by side.",
-      "Expand exporter compatibility with standard telemetry conventions such as OpenTelemetry spans.",
-      "Support richer retrieval diagnostics covering hybrid lexical/dense rank fusion and citation coverage checks.",
-      "Publish reproducible benchmark fixtures and setup guides once public repository links are finalized."
+      "Add dataset-level regression diffs to compare chunking and prompt revisions side by side.",
+      "Export spans in OpenTelemetry format for teams already running OTel collectors.",
+      "Expand citation checks for multi-document synthesis queries."
     ],
     "links": {
       "github": {
-        "label": "GitHub Repository",
-        "href": null,
-        "note": "Public link pending verification"
+        "label": "GitHub (Pixie2468)",
+        "href": "https://github.com/Pixie2468",
+        "note": "Open-source MIT repository under Pixie2468"
       },
       "live": {
         "label": "Interactive Trace Walkthrough",
         "href": "/#trace-a-system",
-        "note": "Representative demo trace embedded in this portfolio"
+        "note": "Try the six-stage trace inspector on this site"
       }
     },
     "hasInteractiveTrace": true
   },
   {
-    "slug": "nourisher",
+    "slug": "cctv-monitoring",
     "index": "02",
-    "title": "NourisHer",
-    "tagline": "An AI-powered web application backed by cloud infrastructure and grounded retrieval.",
-    "summary": "Pairs a structured backend and cloud setup with retrieval-augmented generation so responses stay anchored to curated source material instead of open-ended model guesses.",
-    "category": "Backend Engineering · Cloud & AI",
-    "status": "Engineering case study",
-    "accentTone": "accent",
-    "domains": ["intelligence", "systems", "infrastructure", "products"],
+    "title": "CCTV Monitoring & Data Platform",
+    "tagline": "Multi-location computer vision system for worker-activity, fire, and crowd detection with a GCP data warehouse.",
+    "summary": "Built CNN/ResNet inference pipelines, supporting backend/data workflows, an operational dashboard, and a centralized Google Cloud Platform data warehouse for backup and historical analysis.",
+    "category": "Computer Vision · GCP (NDA)",
+    "status": "Client engagement (NDA)",
+    "confidential": true,
+    "accentTone": "signal",
+    "domains": ["intelligence", "systems", "infrastructure"],
     "focusTags": [
-      "Application Architecture",
-      "Cloud Engineering",
-      "Backend Development",
-      "RAG Integration"
+      "CNNs & ResNet",
+      "Real-Time Inference",
+      "GCP Data Warehouse",
+      "Operational Dashboard",
+      "NDA"
     ],
-    "diagramKind": "nourisher",
-    "diagramCaption": "FIG. 02 — High-level NourisHer system layers separating client experience, backend API orchestration, retrieval store, and cloud runtime.",
+    "keywords": [
+      "computer vision monitoring",
+      "CNN ResNet CCTV",
+      "fire and crowd detection",
+      "GCP data warehouse",
+      "real-time video inference"
+    ],
+    "diagramKind": "cctv",
+    "diagramCaption": "High-level non-proprietary view separating redacted camera streams, CNN/ResNet inference, event pipelines, operational dashboard, and GCP warehouse.",
     "preview": {
-      "type": "steps",
-      "title": "BACKEND & RAG REQUEST FLOW",
-      "items": [
-        "Validate user input and rules on the backend",
-        "Look up relevant curated source passages (RAG)",
-        "Fall back safely when source evidence is thin",
-        "Generate a grounded response within cloud budgets"
-      ]
+      "type": "nda",
+      "title": "CLIENT ENGAGEMENT · NDA",
+      "body": "Multi-location CCTV monitoring for worker-activity, fire, and crowd detection using CNN/ResNet models, backend data pipelines, an operational dashboard, and a centralized GCP data warehouse. Specifics omitted under NDA."
     },
     "overview": [
-      "NourisHer explores how to bring retrieval-augmented AI into a real user-facing application where trust, response clarity, and backend reliability matter as much as model capability.",
-      "Rather than treating the LLM as the entire backend, the project frames generation as one component inside a structured cloud application with explicit data boundaries, API contracts, and operational safeguards."
+      "This engagement involved building a multi-location CCTV monitoring system to detect worker activity, fire hazards, and crowd density in real time.",
+      "I worked on CNN and ResNet model development, evaluation, and real-time inference, along with the backend data pipelines, an operational dashboard, and a centralized GCP data warehouse for video backup and historical analysis. Client details, camera layouts, datasets, and weights remain confidential under NDA."
     ],
     "problem": {
-      "statement": "General-purpose language models often generate plausible-sounding guidance that lacks grounding, personalization context, or consistent structure.",
+      "statement": "Watching multiple live camera feeds across sites doesn't scale manually, and raw detections aren't useful without reliable storage and review workflows.",
       "points": [
-        "Direct model wrappers struggle to keep answers anchored to curated reference material.",
-        "User-facing AI workflows still require conventional backend discipline: authentication boundaries, input validation, error handling, and predictable persistence.",
-        "Cloud deployment introduces practical trade-offs around latency, cost control, and separating long-running retrieval or ingestion work from interactive requests."
+        "Detection models for worker activity, fire, and crowd events have to handle changing lighting, angles, and occlusions without flooding operators with false alarms.",
+        "Real-time inference needs steady throughput and clean separation from downstream alerting and storage.",
+        "The client also needed long-term CCTV data backup and a way to run historical analysis across locations."
       ]
     },
     "approach": {
-      "summary": "Structure the application as clean vertical layers so the AI integration remains replaceable, inspectable, and anchored by conventional backend engineering.",
+      "summary": "Separate real-time CNN/ResNet inference from backend ingestion, operational monitoring, and centralized GCP warehousing.",
       "layers": [
         {
-          "label": "Client Application",
-          "detail": "Present clear, approachable workflows that expose loading states, grounded context cues, and graceful fallbacks instead of hiding system behavior behind a blank chat box."
+          "label": "Multi-Site Feeds [Redacted]",
+          "detail": "Live video streams across locations normalized before inference. Site topology and stream protocols are withheld under NDA."
         },
         {
-          "label": "Backend API Layer",
-          "detail": "Validate requests, enforce application rules, orchestrate retrieval calls, and assemble structured prompts before invoking generation."
+          "label": "CNN / ResNet Inference",
+          "detail": "Trained and evaluated CNN and ResNet models for worker-activity, fire, and crowd detection under real-time latency constraints."
         },
         {
-          "label": "RAG & Knowledge Layer",
-          "detail": "Manage curated source documents, chunking boundaries, and retrieval queries so generated answers draw from relevant context instead of pure model recall."
+          "label": "Backend & Operational Dashboard",
+          "detail": "Backend data pipelines route detection events to an operational dashboard while keeping alerting logic decoupled from model weights."
         },
         {
-          "label": "Cloud Infrastructure",
-          "detail": "Isolate environment configuration, persistent storage, and service deployment behind clean operational boundaries suitable for iterative shipping."
+          "label": "GCP Data Warehouse",
+          "detail": "Centralized Google Cloud Platform storage and warehouse setup built for reliable CCTV backup and historical trend analysis."
         }
       ]
     },
     "decisions": [
       {
-        "title": "Keep orchestration in the backend, not the client",
-        "rationale": "Centralizing retrieval, prompt construction, and validation in the backend protects secrets, keeps business logic testable, and makes response contracts predictable.",
-        "tradeoff": "Adds an explicit network boundary and requires careful timeout and fallback design across upstream model calls."
+        "title": "Decouple CNN inference from alerting thresholds",
+        "rationale": "Keeping event filtering and dashboard rules in backend pipelines lets sensitivity be tuned per site without retraining models.",
+        "tradeoff": "Requires maintaining a clean contract between raw model outputs and event aggregation logic."
       },
       {
-        "title": "Separate knowledge ingestion from user requests",
-        "rationale": "Document cleaning, chunking, and indexing follow a different cadence and failure profile than interactive queries.",
-        "tradeoff": "Requires documenting update workflows so curated knowledge stays synchronized with what the app retrieves."
-      },
-      {
-        "title": "Grounded responses over open-ended generation",
-        "rationale": "Constraining answers around retrieved context reduces drift and makes it easier to spot when source coverage is missing.",
-        "tradeoff": "Retrieval misses become immediately visible, making chunking quality and query framing critical engineering tasks."
+        "title": "Centralize historical CCTV data in GCP",
+        "rationale": "Moving backup and historical analysis into a dedicated GCP warehouse keeps real-time inference nodes lightweight and lets teams query past incidents across locations.",
+        "tradeoff": "Requires careful ingestion batching and retention policies to keep cloud storage predictable."
       }
     ],
     "challenges": [
       {
-        "challenge": "Managing latency across retrieval and generation hops",
-        "handling": "Chaining storage lookup, retrieval, and model generation compounds delays; minimizing unnecessary round-trips and designing clear progressive feedback protects perceived responsiveness."
+        "challenge": "Real-world lighting and camera angle variation",
+        "handling": "Evaluated ResNet and CNN models across noisy site conditions rather than relying on clean validation splits, pairing frame predictions with temporal checks."
       },
       {
-        "challenge": "Handling imperfect retrieval gracefully",
-        "handling": "When retrieved context is thin, surfacing explicit uncertainty or safe fallback guidance is preferable to forcing an overconfident generated reply."
-      },
-      {
-        "challenge": "Bridging application state with cloud operations",
-        "handling": "Keeping configuration externalized and service boundaries narrow makes it easier to debug failures across local development and cloud deployments."
+        "challenge": "Balancing live alerting with historical archiving",
+        "handling": "Split the hot inference path from background backup and GCP warehouse ingestion so storage spikes don't delay live detection."
       }
     ],
     "results": {
-      "statusNote": "No user counts, clinical claims, or performance metrics are included here because none are verified in this repository.",
+      "statusNote": "Delivered under a confidential client NDA; accuracy numbers, site counts, and screenshots are omitted.",
       "items": [
-        "End-to-end applied AI architecture connecting cloud infrastructure, backend orchestration, and retrieval-augmented generation.",
-        "Clear separation between user experience, API validation, knowledge retrieval, and runtime infrastructure.",
-        "Practical engineering blueprint for iterating on grounding quality without rewriting the core application."
+        "Multi-location CNN/ResNet inference pipeline covering worker activity, fire, and crowd detection.",
+        "Backend data pipelines and operational dashboard for reviewing live events.",
+        "Centralized GCP data warehouse supporting client CCTV backup and historical analysis."
       ]
     },
     "improvements": [
-      "Instrument every retrieval and generation call with structured trace spans compatible with RAGOps workflows.",
-      "Introduce automated regression checks across representative user queries whenever knowledge sources or prompts change.",
-      "Add tighter caching and retry budgets around external model and retrieval dependencies.",
-      "Document verified deployment topology and link the live repository once published."
+      "In non-proprietary terms, adding automated drift checks across seasonal lighting shifts helps catch model degradation early.",
+      "Partitioning warehouse tables by site and event type speeds up multi-month historical queries."
     ],
     "links": {
       "github": {
-        "label": "GitHub Repository",
+        "label": "Source Code",
         "href": null,
-        "note": "Public link pending verification"
+        "note": "Private repository under client NDA"
       },
       "live": {
-        "label": "Live Deployment",
+        "label": "Deployment",
         "href": null,
-        "note": "Public link pending verification"
+        "note": "Internal client environment (NDA)"
       }
     }
   },
   {
-    "slug": "cctv-monitoring",
+    "slug": "dearai-backend",
     "index": "03",
-    "title": "CCTV Monitoring System",
-    "tagline": "Real-time computer vision pipeline for monitoring live video feeds (summarized under NDA).",
-    "summary": "Worked on applying convolutional neural networks (CNNs) to real-time visual monitoring. Shared strictly at a high level with no confidential data, screenshots, or internal details.",
-    "category": "Deep Learning · Computer Vision (NDA)",
-    "status": "NDA — High-level overview only",
-    "confidential": true,
-    "accentTone": "signal",
-    "domains": ["intelligence", "systems"],
+    "title": "DearAI Backend",
+    "tagline": "FastAPI and Go backend combining Vertex AI Gemini with Graph RAG on FalkorDB.",
+    "summary": "Powers real-time conversational AI over WebSockets with persistent Graph RAG memory in FalkorDB and JWT-authenticated session management.",
+    "category": "Backend · Graph RAG & Real-Time",
+    "status": "Open Source",
+    "accentTone": "accent",
+    "domains": ["intelligence", "systems", "infrastructure"],
     "focusTags": [
-      "Computer Vision",
-      "CNN Architectures",
-      "Real-Time Pipelines",
-      "NDA-Safe Summary"
+      "FastAPI & Go",
+      "Vertex AI (Gemini)",
+      "Graph RAG",
+      "FalkorDB",
+      "WebSockets & JWT"
     ],
-    "diagramKind": "cctv",
-    "diagramCaption": "FIG. 03 — Generalized, non-proprietary reference boundary illustrating how video ingestion, vision inference, and event review remain decoupled. No confidential topology is depicted.",
+    "keywords": [
+      "DearAI Backend",
+      "FastAPI Go backend",
+      "Graph RAG FalkorDB",
+      "Vertex AI Gemini",
+      "WebSocket conversational AI"
+    ],
+    "codeLanguage": "Python / Go",
+    "diagramKind": "dearai",
+    "diagramCaption": "DearAI Backend request path across JWT auth, WebSocket transport, FastAPI/Go services, FalkorDB Graph RAG, and Vertex AI Gemini.",
     "preview": {
-      "type": "nda",
-      "title": "DEEP LEARNING · NDA BOUNDARY",
-      "body": "Focused on CNN-based real-time visual monitoring under latency and false-positive constraints. Shared strictly at a conceptual level with zero client data, code, or screenshots."
+      "type": "steps",
+      "title": "CONVERSATIONAL REQUEST FLOW",
+      "items": [
+        "Authenticate session via JWT and open WebSocket channel",
+        "Query FalkorDB graph for persistent user and entity context",
+        "Stream grounded prompt to Vertex AI (Gemini)",
+        "Update graph edges and push response back over WebSocket"
+      ]
     },
     "overview": [
-      "This project involved applying machine learning and convolutional neural network (CNN) architectures to real-time CCTV monitoring scenarios.",
-      "Because the engagement is covered by a non-disclosure agreement, this entry intentionally stays at a high, anonymized level. It omits client identities, operational locations, screenshots, datasets, model weights, proprietary architecture, and implementation specifics."
+      "Standard vector-only chat backends treat every conversation as a flat list of recent messages or isolated text chunks. Once relationships across people, topics, or past sessions matter, plain similarity search starts dropping context.",
+      "DearAI Backend uses FastAPI and Go to pair Vertex AI (Gemini) with Graph RAG stored in FalkorDB, giving conversations persistent structured memory alongside real-time WebSocket streaming and JWT session management."
     ],
     "problem": {
-      "statement": "Continuous video feeds generate far more visual information than human operators can reliably watch in real time.",
+      "statement": "Long-running conversational assistants lose track of connected facts when memory is limited to sliding context windows or flat embeddings.",
       "points": [
-        "Manual monitoring suffers from fatigue and makes timely review difficult across simultaneous feeds.",
-        "Real-time visual analysis operates under strict latency, throughput, and environmental variability constraints.",
-        "False positives erode operator trust just as quickly as missed events undermine usefulness."
+        "Flat chat histories either hit token limits quickly or lose older entity relationships.",
+        "Real-time chat expects low-latency bidirectional WebSocket delivery rather than blocking HTTP polling.",
+        "Multi-user sessions need clear JWT boundaries so graph state never leaks across users."
       ]
     },
     "approach": {
-      "summary": "At a conceptual level, the work separates stream ingestion, CNN-based visual inference, post-processing logic, and operator-facing alerting into distinct responsibilities.",
+      "summary": "Split transport, session auth, graph retrieval, and model generation across clean FastAPI/Go service boundaries backed by FalkorDB.",
       "layers": [
         {
-          "label": "Stream Boundary [Redacted]",
-          "detail": "Continuous visual input normalized at a clear boundary before entering downstream analysis. Specific protocols and camera details are withheld under NDA."
+          "label": "WebSocket & JWT Layer",
+          "detail": "Handles persistent client connections, JWT session validation, and low-latency message streaming."
         },
         {
-          "label": "Vision Inference Layer",
-          "detail": "CNN-based classification/detection stage designed to process frames within practical real-time budgets while keeping inference concerns isolated from business logic."
+          "label": "FastAPI & Go Services",
+          "detail": "Coordinates request routing, input validation, concurrency, and context assembly between client sessions and downstream stores."
         },
         {
-          "label": "Temporal Filtering",
-          "detail": "Conceptually separates raw per-frame predictions from higher-confidence event signals to reduce noise before surfacing alerts."
+          "label": "FalkorDB Graph RAG",
+          "detail": "Stores entities and relationships as a property graph so multi-hop conversational context persists across sessions."
         },
         {
-          "label": "Review Interface [Redacted]",
-          "detail": "Human-facing notification boundary kept intentionally outside the model loop. Operational interfaces and deployment specifics are excluded."
+          "label": "Vertex AI (Gemini)",
+          "detail": "Generates responses grounded in the retrieved graph neighborhood and updates conversational state cleanly."
         }
       ]
     },
     "decisions": [
       {
-        "title": "Decouple raw inference from alerting rules",
-        "rationale": "Keeping model predictions separate from event-filtering logic allows operational sensitivity to be tuned without retraining or modifying core vision components.",
-        "tradeoff": "Introduces an additional post-processing boundary that must be evaluated alongside raw model behavior."
+        "title": "Use FalkorDB Graph RAG for persistent memory",
+        "rationale": "Modeling relationships explicitly in a graph database preserves links across past conversations far more reliably than stuffing old transcripts back into the prompt.",
+        "tradeoff": "Graph extraction and schema updates add write-path work after each turn compared to simple append-only logs."
       },
       {
-        "title": "Prioritize real-time stability over chasing peak benchmark scores",
-        "rationale": "In continuous monitoring, predictable frame handling and bounded backpressure matter more than marginal gains on offline static sets.",
-        "tradeoff": "Requires balancing model complexity against hardware headroom and end-to-end delay."
+        "title": "Pair WebSockets with JWT session management",
+        "rationale": "WebSockets keep multi-turn interaction responsive while JWTs keep session identity explicit across FastAPI and Go endpoints.",
+        "tradeoff": "Long-lived sockets require clean reconnect and token-expiry handling."
       }
     ],
     "challenges": [
       {
-        "challenge": "Environmental drift and visual variability",
-        "handling": "Real-world feeds vary in lighting, angle, occlusion, and motion compared to clean reference data, reinforcing the need to reason about failure modes rather than single-frame accuracy."
+        "challenge": "Keeping graph context relevant without over-fetching",
+        "handling": "Bounded graph traversals around active session entities keep the Gemini context concise and fast to assemble."
       },
       {
-        "challenge": "Managing false-positive fatigue",
-        "handling": "Treating alerts as a human-attention budget emphasizes confidence filtering and reviewable context over noisy raw triggers."
-      },
-      {
-        "challenge": "Communicating engineering work responsibly under NDA",
-        "handling": "Documenting only general systems principles and trade-offs demonstrates engineering judgment while strictly protecting confidential work."
+        "challenge": "Coordinating Python AI tooling with Go concurrency",
+        "handling": "Clear API contracts between services let each runtime handle the part it fits best."
       }
     ],
     "results": {
-      "statusNote": "No metrics, accuracy scores, latency figures, screenshots, or client outcomes are disclosed for this project due to NDA obligations.",
+      "statusNote": "Source code hosted on GitHub.",
       "items": [
-        "Hands-on exposure to connecting CNN-based computer vision models with real-time monitoring constraints.",
-        "Practical appreciation for noise filtering, backpressure, and human-in-the-loop reliability in continuous ML systems."
+        "FastAPI and Go backend integrating Vertex AI (Gemini) with FalkorDB Graph RAG.",
+        "Real-time WebSocket message flow with JWT-based session isolation.",
+        "Persistent graph-backed conversational context across sessions."
       ]
     },
     "improvements": [
-      "In general non-proprietary terms, any similar real-time vision pipeline benefits from systematic edge-case evaluation across lighting and occlusion shifts.",
-      "Clear drift monitoring and privacy-first data retention boundaries should be designed before scaling feed counts."
+      "Add asynchronous background extraction for graph updates so turn latency stays minimal.",
+      "Instrument graph query timings and Gemini calls with RAGOps-style span traces."
     ],
     "links": {
       "github": {
-        "label": "Source Repository",
-        "href": null,
-        "note": "Public link pending verification"
+        "label": "GitHub (Pixie2468)",
+        "href": "https://github.com/Pixie2468",
+        "note": "Repository available on GitHub under Pixie2468"
       },
       "live": {
-        "label": "Live Preview",
-        "href": null,
-        "note": "Public link pending verification"
+        "label": "Architecture Notes",
+        "href": "/journal/beyond-the-demo-ai-architecture",
+        "note": "Read the engineering note on FastAPI, Go, and FalkorDB"
+      }
+    }
+  },
+  {
+    "slug": "ml-utils",
+    "index": "04",
+    "title": "ML_Utils",
+    "tagline": "Plugin-based PyTorch utility library for datasets, training loops, and evaluation.",
+    "summary": "Eliminates repeated PyTorch boilerplate by packaging reusable dataset loaders, configurable training loops, and evaluation hooks behind a clean plugin interface.",
+    "category": "Deep Learning · Python Library",
+    "status": "Open Source",
+    "accentTone": "ink",
+    "domains": ["intelligence", "products"],
+    "focusTags": [
+      "PyTorch",
+      "Plugin Architecture",
+      "Training Loops",
+      "Datasets & Evaluation",
+      "Python"
+    ],
+    "keywords": [
+      "ML_Utils",
+      "PyTorch utility library",
+      "PyTorch plugin design",
+      "training loop boilerplate",
+      "Python ML engineering"
+    ],
+    "codeLanguage": "Python",
+    "diagramKind": "ml-utils",
+    "diagramCaption": "ML_Utils plugin design connecting dataset adapters, a shared PyTorch training loop, and evaluation hooks.",
+    "preview": {
+      "type": "bullets",
+      "title": "CORE LIBRARY MODULES",
+      "items": [
+        "Reusable dataset wrappers with consistent split and transform hooks",
+        "Shared PyTorch training loop without locking down custom model logic",
+        "Plugin-based evaluation and callback extensions"
+      ]
+    },
+    "overview": [
+      "Every new PyTorch project tends to start with copying the same dataset wrappers, epoch loops, checkpointing logic, and metric logging from the last repo.",
+      "ML_Utils packages those recurring building blocks—datasets, training loops, and evaluation routines—into a small Python library structured around plugins so workflows stay easy to extend without fighting a heavy framework."
+    ],
+    "problem": {
+      "statement": "Heavy ML frameworks hide too much magic when debugging custom models, while raw PyTorch scripts end up duplicating hundreds of lines of boilerplate.",
+      "points": [
+        "Copy-pasted training loops drift across experiments, making metric comparisons unreliable.",
+        "Monolithic trainers break as soon as a vision or tabular task needs a custom loss or evaluation pass.",
+        "Teams need clean hooks for logging and evaluation without rewriting the whole runner."
+      ]
+    },
+    "approach": {
+      "summary": "Keep the core PyTorch loop transparent and expose explicit plugin hooks for datasets, metrics, and experiment extensions.",
+      "layers": [
+        {
+          "label": "Dataset Abstractions",
+          "detail": "Standardized dataset loading, transforms, and batching helpers that reduce per-project setup."
+        },
+        {
+          "label": "Core Training Loop",
+          "detail": "Clean PyTorch train/validation loop managing device placement, gradient steps, and checkpointing."
+        },
+        {
+          "label": "Evaluation Module",
+          "detail": "Reusable metric calculation and validation passes kept consistent across runs."
+        },
+        {
+          "label": "Plugin Extension Hooks",
+          "detail": "Lightweight plugin interface for adding custom callbacks, loggers, or task-specific hooks without editing core code."
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "title": "Plugin hooks over deep inheritance hierarchies",
+        "rationale": "Composing small plugins around lifecycle events keeps PyTorch behavior readable and avoids fragile base classes.",
+        "tradeoff": "Requires defining clear hook contracts upfront so plugins stay predictable."
+      },
+      {
+        "title": "Stay close to standard PyTorch primitives",
+        "rationale": "Exposing normal DataLoaders and nn.Module objects means custom research code never hits a framework wall.",
+        "tradeoff": "Users still manage standard PyTorch model definitions directly."
+      }
+    ],
+    "challenges": [
+      {
+        "challenge": "Avoiding over-abstraction",
+        "handling": "Kept the API surface small so reading the training loop takes minutes, not hours."
+      },
+      {
+        "challenge": "Supporting different task types cleanly",
+        "handling": "Moved task-specific metric and batch formatting into modular plugins rather than hardcoding flags in the core runner."
+      }
+    ],
+    "results": {
+      "statusNote": "Available on GitHub.",
+      "items": [
+        "Reusable PyTorch components for datasets, training loops, and evaluation.",
+        "Plugin-based architecture for extending experiments without duplicating boilerplate."
+      ]
+    },
+    "improvements": [
+      "Add first-class mixed-precision and distributed training presets.",
+      "Publish typed configuration examples for common computer vision baselines."
+    ],
+    "links": {
+      "github": {
+        "label": "GitHub (Pixie2468)",
+        "href": "https://github.com/Pixie2468",
+        "note": "Hosted on GitHub under Pixie2468"
+      },
+      "live": {
+        "label": "Related Notes",
+        "href": "/journal",
+        "note": "Read engineering notes"
       }
     }
   },
   {
     "slug": "ap-labz",
-    "index": "04",
+    "index": "05",
     "title": "AP Labz",
-    "tagline": "A software and product-building initiative for turning engineering ideas into working tools.",
-    "summary": "Where I scope, architect, and ship practical software products and experiments — focusing on clean execution and real usability rather than demos.",
-    "category": "Software & Product Building",
-    "status": "Ongoing engineering initiative",
+    "tagline": "Independent technology agency building custom software, AI agents, and workflow automation.",
+    "summary": "Founded to ship practical software products, backend automation, and applied AI tools for real businesses through aplabz.in.",
+    "category": "Agency · Custom Software & AI",
+    "status": "Active · aplabz.in",
     "accentTone": "ink",
-    "domains": ["products", "systems"],
+    "domains": ["products", "systems", "intelligence"],
     "focusTags": [
-      "Product Building",
-      "Software Delivery",
-      "Technical Direction",
-      "Applied Engineering"
+      "Custom Software",
+      "AI Agents",
+      "Workflow Automation",
+      "Full-Stack Delivery"
+    ],
+    "keywords": [
+      "AP Labz",
+      "aplabz.in",
+      "custom software agency",
+      "AI agents",
+      "workflow automation"
     ],
     "diagramKind": "ap-labz",
-    "diagramCaption": "FIG. 04 — Product engineering cycle used inside AP Labz: scoping real constraints, prototyping cleanly, validating with users, and hardening systems.",
+    "diagramCaption": "Delivery cycle at AP Labz: scope client workflows, build clean backend and AI integrations, ship, and maintain.",
     "preview": {
       "type": "bullets",
-      "title": "WHAT IT FOCUSES ON",
+      "title": "WHAT AP LABZ BUILDS",
       "items": [
-        "Scoping practical user problems before writing code",
-        "Keeping architectures modular and easy to maintain",
-        "Shipping clean interfaces alongside solid backends"
+        "Custom web applications and backend APIs tailored to client workflows",
+        "Applied AI agents with clear guardrails and tool boundaries",
+        "Workflow automation connecting internal tools, databases, and cloud services"
       ]
     },
     "overview": [
-      "AP Labz is a software and engineering initiative centered on building purposeful digital products rather than isolated technical demos.",
-      "Inside The Systems Atlas, it represents the product-building side of engineering work: framing ambiguous problems, choosing pragmatic architectures, coordinating delivery, and owning how software holds up once real users interact with it."
+      "AP Labz (aplabz.in) is my independent technology agency focused on custom software, AI agents, and workflow automation.",
+      "Client work forces honest engineering trade-offs: scoping what actually solves a bottleneck, picking reliable tools over hype, and shipping systems that non-technical teams can depend on every day."
     ],
     "problem": {
-      "statement": "Good engineering ideas often stall between an initial prototype and something cohesive enough for real people to rely on.",
+      "statement": "Off-the-shelf SaaS tools rarely fit messy operational workflows, while fragile no-code hacks break as soon as volume or edge cases grow.",
       "points": [
-        "Over-engineering early kills momentum before product assumptions are tested.",
-        "Under-engineering core boundaries creates brittle software that breaks as soon as scope grows.",
-        "Builders need a repeatable rhythm that links problem discovery, architecture, interface clarity, and delivery."
+        "Manual handoffs between spreadsheets, forms, and internal tools waste hours every week.",
+        "AI demos fail in client operations when they lack structured validation, retries, and fallbacks.",
+        "Growing teams need maintainable software they actually own rather than tangled scripts."
       ]
     },
     "approach": {
-      "summary": "Operate with a compact, pragmatic engineering loop that favors clear scoping, maintainable foundations, and honest iteration.",
+      "summary": "Scope the bottleneck tightly, build clean full-stack and backend systems, and integrate AI agents only where they reliably remove manual work.",
       "layers": [
         {
-          "label": "Problem Framing",
-          "detail": "Define the concrete user workflow, technical constraints, and non-goals before choosing frameworks or writing code."
+          "label": "Workflow Scoping",
+          "detail": "Map existing manual steps, failure points, and data sources before writing code."
         },
         {
-          "label": "Pragmatic Architecture",
-          "detail": "Keep systems modular and legible — introducing complexity only where reliability, scale, or team boundaries actually require it."
+          "label": "Custom Backends & UIs",
+          "detail": "Build fast web interfaces and typed APIs with Python, TypeScript, React, and PostgreSQL."
         },
         {
-          "label": "Interface & Execution",
-          "detail": "Pair solid backend logic with calm, usable interfaces so the underlying engineering feels direct and dependable."
+          "label": "AI Agents & Automation",
+          "detail": "Wire LLMs and deterministic automation pipelines with clear retries, timeouts, and human checkpoints."
         },
         {
-          "label": "Feedback & Hardening",
-          "detail": "Observe how shipped workflows behave, capture edge cases, and refine structure based on real evidence rather than speculation."
+          "label": "Cloud Deployment",
+          "detail": "Ship containerized services on reliable cloud infrastructure with monitoring and clear handoff docs."
         }
       ]
     },
     "decisions": [
       {
-        "title": "Keep the initiative grounded in shipping over branding",
-        "rationale": "Software earns trust through clarity, reliability, and problem fit rather than grand claims or inflated positioning.",
-        "tradeoff": "Less flashy marketing polish upfront, more focus on architecture, usability, and execution quality."
+        "title": "Prefer boring, maintainable stacks for client systems",
+        "rationale": "Using proven tools like FastAPI, Next.js, PostgreSQL, and Docker keeps maintenance costs low and makes future feature work predictable.",
+        "tradeoff": "Saying no to experimental frameworks when a simpler stack solves the problem faster."
       },
       {
-        "title": "Right-size stacks to the problem",
-        "rationale": "Selecting boring, composable tools where they fit preserves engineering energy for the genuinely hard domain problems.",
-        "tradeoff": "Requires resisting novelty for its own sake when evaluating emerging frameworks."
+        "title": "Bound AI agents with deterministic validation",
+        "rationale": "Schema checks and explicit tool permissions prevent agent errors from corrupting downstream business records.",
+        "tradeoff": "Takes more upfront engineering than a raw prompt wrapper, but avoids silent operational bugs."
       }
     ],
     "challenges": [
       {
-        "challenge": "Balancing exploration with delivery focus",
-        "handling": "Time-boxing experiments separately from core product paths keeps curiosity alive without destabilizing shipped software."
+        "challenge": "Translating ambiguous business requests into technical specs",
+        "handling": "Writing short workflow breakdowns and prototype checkpoints early prevents expensive rewrites halfway through delivery."
       },
       {
-        "challenge": "Maintaining high quality across multiple engineering hats",
-        "handling": "Clear written specs, small reusable components, and disciplined reviews help keep architecture and UX coherent."
+        "challenge": "Shipping solo or in small teams across the full stack",
+        "handling": "Standardizing project templates, Docker setups, and deployment checklists keeps delivery speed high without cutting corners."
       }
     ],
     "results": {
-      "statusNote": "No revenue figures, client counts, or testimonials are included here. This entry focuses strictly on engineering approach and product direction.",
+      "statusNote": "Active independent technology agency at aplabz.in.",
       "items": [
-        "Established a repeatable engineering framework bridging product ideation, architecture, and execution.",
-        "Serves as a practical proving ground for developer tooling, applied AI workflows, and backend systems."
+        "Delivered custom software, AI agent workflows, and backend automation systems for clients.",
+        "Ongoing platform for turning applied AI and backend engineering into shipped products."
       ]
     },
     "improvements": [
-      "Document public build logs and architectural post-mortems for individual experiments shipped through the initiative.",
-      "Share verified links to public releases as they mature."
+      "Publish technical case breakdowns of non-confidential automation builds on aplabz.in.",
+      "Expand reusable internal templates for client dashboards and webhook workers."
     ],
     "links": {
       "github": {
-        "label": "Organization / Code",
-        "href": null,
-        "note": "Public link pending verification"
+        "label": "GitHub (Pixie2468)",
+        "href": "https://github.com/Pixie2468",
+        "note": "Public tools and experiments"
       },
       "live": {
-        "label": "Public Site",
-        "href": null,
-        "note": "Public link pending verification"
+        "label": "aplabz.in",
+        "href": "https://aplabz.in",
+        "note": "Official AP Labz website"
       }
     }
   }

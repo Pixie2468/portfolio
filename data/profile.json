@@ -1,70 +1,132 @@
 {
   "intro": [
-    "I'm Darsh Ayde — my core focus is AI, Machine Learning, Deep Learning, and the backend engineering that runs them in production.",
-    "Whether I'm working with CNNs for computer vision, retrieval and evaluation for LLMs, or backend APIs and cloud infrastructure, I care most about how models behave once they leave a notebook."
+    "I'm Darsh Ayde, a Computer Engineering student at KPGU in Vadodara (graduating 2027) and currently a Backend AI Engineering Intern at FlyRank AI.",
+    "I work across Python, Go, FastAPI, PyTorch, and GCP, mostly on the backend glue that turns models into working software: inference APIs, RAG and Graph RAG pipelines, real-time WebSockets, and cloud data storage."
   ],
-  "focusNote": "My main focus sits across Machine Learning, Deep Learning (CNNs and applied vision/language models), RAG evaluation, and backend engineering — APIs, data pipelines, and reliable inference services.",
+  "focusNote": "Alongside my internship at FlyRank AI, I run AP Labz (aplabz.in) for custom software and workflow automation, and build open-source tools like RAGOps and ML_Utils.",
+  "experience": [
+    {
+      "role": "Backend AI Engineering Intern",
+      "organization": "FlyRank AI",
+      "url": null,
+      "period": "May 2026 – Present",
+      "detail": "Building and maintaining backend components for AI-enabled SEO and GEO systems inside production workflows."
+    },
+    {
+      "role": "Founder & Developer",
+      "organization": "AP Labz",
+      "url": "https://aplabz.in",
+      "period": "Ongoing",
+      "detail": "Independent software studio building custom applications, AI agents, and workflow automation for clients."
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": ["Python", "Go", "C++", "SQL", "JavaScript", "TypeScript"]
+    },
+    {
+      "category": "Backend & Web",
+      "items": ["FastAPI", "Flask", "REST APIs", "WebSockets", "React"]
+    },
+    {
+      "category": "AI, ML & Data",
+      "items": [
+        "PyTorch",
+        "Scikit-learn",
+        "Computer Vision",
+        "CNNs & ResNet",
+        "RAG & Graph RAG",
+        "LangChain",
+        "NumPy",
+        "Pandas"
+      ]
+    },
+    {
+      "category": "Cloud & Databases",
+      "items": [
+        "Google Cloud Platform (GCP)",
+        "Docker",
+        "PostgreSQL",
+        "Redis",
+        "FalkorDB",
+        "SQLite",
+        "Linux"
+      ]
+    }
+  ],
+  "education": {
+    "degree": "B.Tech in Computer Engineering",
+    "institution": "KPGU, Vadodara",
+    "period": "Expected 2027",
+    "previous": "Class XII (CBSE), Bright Day School · 85.3% (2023)",
+    "recognitions": [
+      "HACKaMINeD 2026 — 2nd Place, Nirma University",
+      "Selected for SSIP 2.0 (2025)",
+      "Technical Club Lead, The Code Theory"
+    ]
+  },
   "approach": [
     {
       "index": "01",
-      "title": "Understand the failure modes first",
-      "detail": "Before adding layers or frameworks, map out where inputs, upstream APIs, or retrieval steps are most likely to drift."
+      "title": "Find where inputs break first",
+      "detail": "Before wiring up another framework, trace how noisy queries, camera feeds, or flaky upstream APIs behave when things go wrong."
     },
     {
       "index": "02",
-      "title": "Separate probabilistic work from deterministic rules",
-      "detail": "Keep validation, orchestration, and observability outside the prompt so systems remain testable and explainable."
+      "title": "Keep orchestration out of the prompt",
+      "detail": "Put validation, retries, session state, and logging in typed backend code so changing a model or prompt doesn't break the rest of the service."
     },
     {
       "index": "03",
-      "title": "Build interfaces that clarify complex systems",
-      "detail": "Whether it is a CLI command, trace timeline, or product UI, good ergonomics reduce guesswork when things go wrong."
+      "title": "Make failures fast to inspect",
+      "detail": "If an AI pipeline returns a bad answer with a 200 OK, you shouldn't have to dig through raw text logs to find which chunk or step caused it."
     }
   ],
   "interests": [
     {
-      "label": "AI, ML & Deep Learning",
-      "detail": "CNNs, computer vision pipelines, RAG architectures, model evaluation, and grounding."
+      "label": "AI & Computer Vision",
+      "detail": "PyTorch training workflows, CNN/ResNet inference, hybrid-vector RAG, and Graph RAG on FalkorDB."
     },
     {
-      "label": "Backend & Distributed Systems",
-      "detail": "API boundaries, async inference pipelines, fault isolation, and clean data modeling."
+      "label": "Backend Engineering",
+      "detail": "FastAPI and Go services, WebSocket streams, Redis caching, PostgreSQL, and clean API contracts."
     },
     {
-      "label": "Infrastructure & Developer Tools",
-      "detail": "Observability, tracing workflows, cloud deployment, and terminal-first ergonomics."
+      "label": "Cloud & Developer Tooling",
+      "detail": "GCP data pipelines, Dockerized deployments, LLM tracing CLIs, and evaluation workflows."
     }
   ],
   "currentlyExploring": [
     {
-      "period": "ONGOING",
-      "topic": "Automated RAG evaluation & regression suites",
-      "area": "AI Infrastructure",
-      "note": "Designing lightweight checks that compare retrieval quality and grounding across prompt and chunking revisions."
+      "period": "INTERNSHIP",
+      "topic": "AI-enabled SEO & GEO backend pipelines",
+      "area": "FlyRank AI",
+      "note": "Translating product requirements into reliable Python backend workflows for AI search and content systems."
     },
     {
-      "period": "CURRENT",
-      "topic": "OpenTelemetry-compatible LLM tracing patterns",
-      "area": "Observability",
-      "note": "Exploring how standard span hierarchies capture token usage, retrieval metadata, and evaluation annotations cleanly."
+      "period": "OPEN SOURCE",
+      "topic": "Five-stage RAG evaluation & approval queues",
+      "area": "RAGOps",
+      "note": "Iterating on hybrid-vector retrieval diagnostics, source-policy citations, and latency telemetry across the CLI and dashboard."
     },
     {
-      "period": "ACTIVE",
-      "topic": "Failure-aware agent & tool orchestration",
-      "area": "Distributed Systems",
-      "note": "Studying timeouts, retries, idempotency, and bounded loops for multi-step workflows that call external tools."
+      "period": "BACKEND",
+      "topic": "Persistent Graph RAG memory in FastAPI & Go",
+      "area": "DearAI Backend",
+      "note": "Combining Vertex AI Gemini with FalkorDB and WebSockets to keep multi-turn conversational context structured."
     },
     {
-      "period": "STUDYING",
-      "topic": "Hybrid retrieval & ranking trade-offs",
-      "area": "Information Retrieval",
-      "note": "Comparing lexical, dense, and reranked pipelines in terms of latency, debuggability, and index maintenance."
+      "period": "LIBRARIES",
+      "topic": "Plugin-based PyTorch training helpers",
+      "area": "ML_Utils",
+      "note": "Refining reusable dataset, training loop, and evaluation hooks so new experiments don't duplicate boilerplate."
     },
     {
-      "period": "BUILDING",
-      "topic": "Developer-facing CLIs paired with web inspection UIs",
-      "area": "Developer Tools",
-      "note": "Iterating on shared schemas that keep terminal diagnostics and browser timelines strictly consistent."
+      "period": "AGENCY",
+      "topic": "Custom automation & AI agent delivery",
+      "area": "AP Labz",
+      "note": "Scoping and shipping software and workflow automation tools for clients through aplabz.in."
     }
   ]
 }

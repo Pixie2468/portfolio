@@ -57,8 +57,9 @@ export function getDomainTone(domain: SystemDomainId | string): AtlasTone {
 
 export const PROJECT_TONES: Record<string, AtlasTone> = {
   ragops: COBALT_TONE,
-  nourisher: COBALT_TONE,
+  "dearai-backend": COBALT_TONE,
   "cctv-monitoring": VERMILION_TONE,
+  "ml-utils": INK_TONE,
   "ap-labz": INK_TONE,
 };
 

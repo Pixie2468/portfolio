@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import {
   getAdjacentJournalEntries,
   getJournalEntryBySlug,
   journalEntries,
 } from "@/content/journal";
+import { getProjectBySlug } from "@/content/projects";
+import { siteConfig } from "@/content/site";
 import { DOMAIN_TONES, JOURNAL_CATEGORY_TONES } from "@/lib/atlas-colors";
 import { cn } from "@/lib/cn";
-import { getProjectBySlug } from "@/content/projects";
+import { buildPageMetadata, getJournalPostJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return journalEntries.map((entry) => ({
@@ -25,19 +29,26 @@ export async function generateMetadata({
   const entry = getJournalEntryBySlug(slug);
 
   if (!entry) {
-    return { title: "Entry not found" };
+    return buildPageMetadata({
+      title: "Note Not Found",
+      description: "The requested engineering note could not be found.",
+      path: `/journal/${slug}`,
+      noIndex: true,
+    });
   }
 
-  return {
+  return buildPageMetadata({
     title: entry.title,
     description: entry.standfirst,
-    openGraph: {
-      type: "article",
-      title: entry.title,
-      description: entry.standfirst,
-      publishedTime: entry.publishedAt,
-    },
-  };
+    path: `/journal/${entry.slug}`,
+    type: "article",
+    publishedTime: entry.publishedAt,
+    modifiedTime: entry.updatedAt ?? entry.publishedAt,
+    section: entry.category,
+    tags: entry.keywords,
+    keywords: entry.keywords,
+    hasSegmentOgImage: true,
+  });
 }
 
 async function JournalArticleContent({
@@ -58,19 +69,22 @@ async function JournalArticleContent({
 
   return (
     <article className="pb-20">
+      <JsonLd data={getJournalPostJsonLd(entry)} />
       <header className={cn("border-b border-rule", tone.washClass)}>
         <div className={cn("h-1 w-full", tone.bgClass)} aria-hidden="true" />
         <div className="mx-auto max-w-4xl px-5 pt-10 pb-12 sm:px-8 md:pt-14 md:pb-16">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <Link
-              href="/journal"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle transition-colors duration-150 hover:text-ink"
-            >
-              <ArrowLeftIcon className="size-3.5" />
-              <span>All journal entries</span>
-            </Link>
+            <Breadcrumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Notes", href: "/journal" },
+                { label: entry.category },
+              ]}
+            />
             <span className="font-mono text-xs text-ink-subtle tabular-nums">
-              ENTRY {entry.index} · {entry.displayDate} · {entry.readingTime}
+              NOTE {entry.index} ·{" "}
+              <time dateTime={entry.publishedAt}>{entry.displayDate}</time> ·{" "}
+              {entry.readingTime}
             </span>
           </div>
 
@@ -80,6 +94,12 @@ async function JournalArticleContent({
           </h1>
           <p className="mt-5 max-w-[60ch] font-serif text-lg italic leading-relaxed text-pretty text-ink-subtle sm:text-xl">
             {entry.standfirst}
+          </p>
+          <p className="mt-4 font-mono text-xs text-ink-subtle">
+            By{" "}
+            <Link href="/about" className="text-ink underline underline-offset-4 hover:text-accent-ink">
+              {siteConfig.owner}
+            </Link>
           </p>
         </div>
       </header>
@@ -147,7 +167,7 @@ async function JournalArticleContent({
         {relatedProject ? (
           <div className="mt-14 border border-rule bg-surface p-6">
             <p className="font-mono text-xs text-accent-ink">
-              RELATED CASE FILE
+              RELATED PROJECT
             </p>
             <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -162,7 +182,7 @@ async function JournalArticleContent({
                 href={`/work/${relatedProject.slug}`}
                 className="group inline-flex shrink-0 items-center gap-1.5 border border-rule-strong bg-canvas px-4 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:border-accent"
               >
-                <span>Open case</span>
+                <span>Open project</span>
                 <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
               </Link>
             </div>
@@ -170,7 +190,7 @@ async function JournalArticleContent({
         ) : null}
 
         <nav
-          aria-label="Adjacent journal entries"
+          aria-label="Adjacent notes"
           className="mt-14 grid grid-cols-1 gap-4 border-t border-rule pt-8 sm:grid-cols-2"
         >
           {previous ? (
@@ -180,7 +200,7 @@ async function JournalArticleContent({
             >
               <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle">
                 <ArrowLeftIcon className="size-3.5" />
-                <span>Previous entry</span>
+                <span>Previous note</span>
               </span>
               <p className="mt-2 font-heading text-base font-medium text-ink">
                 {previous.title}
@@ -195,7 +215,7 @@ async function JournalArticleContent({
               className="group border border-rule bg-surface p-5 text-left transition-colors duration-150 hover:border-accent sm:text-right"
             >
               <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle">
-                <span>Next entry</span>
+                <span>Next note</span>
                 <ArrowRightIcon className="size-3.5" />
               </span>
               <p className="mt-2 font-heading text-base font-medium text-ink">

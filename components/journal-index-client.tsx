@@ -24,7 +24,7 @@ export function JournalIndexClient({ entries }: { entries: JournalEntry[] }) {
     <div>
       <div
         role="group"
-        aria-label="Filter journal entries by category"
+        aria-label="Filter notes by category"
         className="flex flex-wrap items-center gap-2 border-b border-rule pb-6"
       >
         {categories.map((category) => {
@@ -62,7 +62,7 @@ export function JournalIndexClient({ entries }: { entries: JournalEntry[] }) {
                     {entry.index} · {entry.category}
                   </span>
                   <span>
-                    {entry.displayDate} · {entry.readingTime}
+                    <time dateTime={entry.publishedAt}>{entry.displayDate}</time> · {entry.readingTime}
                   </span>
                 </div>
 

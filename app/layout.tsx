@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import { SiteChrome } from "@/components/site-chrome";
 import { siteConfig } from "@/content/site";
+import { absoluteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -43,38 +44,58 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: {
-    default: `${siteConfig.owner} — ${siteConfig.name}`,
-    template: `%s · ${siteConfig.owner}`,
+    default: `${siteConfig.owner} — ${siteConfig.role}`,
+    template: `%s — ${siteConfig.owner}`,
   },
   description:
-    "Portfolio of Darsh Ayde — AI, Machine Learning, Deep Learning, and Backend engineering projects, case studies, and technical notes.",
-  authors: [{ name: siteConfig.owner }],
+    "Darsh Ayde is a Computer Engineering student, Backend AI Engineering Intern at FlyRank AI, and founder of AP Labz building Python, Go, FastAPI, PyTorch, RAG, and GCP systems.",
+  authors: [{ name: siteConfig.owner, url: siteConfig.siteUrl }],
+  creator: siteConfig.owner,
+  publisher: siteConfig.owner,
   keywords: [
     "Darsh Ayde",
-    "The Systems Atlas",
-    "AI Engineering",
-    "Machine Learning",
-    "Backend Engineering",
+    "AI ML Engineer",
+    "Backend Engineer",
+    "Python",
+    "Go",
+    "FastAPI",
+    "PyTorch",
+    "Computer Vision",
     "RAGOps",
-    "Observability",
-    "Distributed Systems",
-    "Developer Tools",
+    "Graph RAG",
+    "FalkorDB",
+    "Google Cloud Platform",
+    "FlyRank AI",
+    "AP Labz",
+    "Vadodara",
   ],
+  alternates: {
+    types: {
+      "application/rss+xml": absoluteUrl("/feed.xml"),
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: `${siteConfig.owner} — ${siteConfig.name}`,
-    title: `${siteConfig.owner} — ${siteConfig.name}`,
+    siteName: siteConfig.owner,
+    title: `${siteConfig.owner} — ${siteConfig.role}`,
     description: siteConfig.hero.supportingCopy,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.owner} — ${siteConfig.name}`,
+    title: `${siteConfig.owner} — ${siteConfig.role}`,
     description: siteConfig.hero.supportingCopy,
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 

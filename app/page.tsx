@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ContactSection } from "@/components/contact-section";
 import { ArrowRightIcon, LockIcon, TerminalIcon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import { SystemTrace } from "@/components/system-trace";
 import { journalEntries } from "@/content/journal";
 import { profileContent } from "@/content/profile";
@@ -10,6 +12,15 @@ import { traceScenarios } from "@/content/rag-trace";
 import { siteConfig } from "@/content/site";
 import { getProjectTone } from "@/lib/atlas-colors";
 import { cn } from "@/lib/cn";
+import { buildPageMetadata, getHomeJsonLd } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: `${siteConfig.owner} — ${siteConfig.role}`,
+  description:
+    "Portfolio of Darsh Ayde: backend services in Python and Go, PyTorch computer vision, RAGOps observability, Graph RAG on FalkorDB, and GCP data pipelines.",
+  path: "/",
+  hasSegmentOgImage: true,
+});
 
 function ProjectPreviewCard({ project }: { project: ProjectCaseStudy }) {
   const preview = project.preview;
@@ -17,7 +28,7 @@ function ProjectPreviewCard({ project }: { project: ProjectCaseStudy }) {
   if (!preview) {
     return (
       <div className="border border-rule bg-canvas p-5">
-        <p className="font-mono text-xs text-ink-subtle">KEY AREAS</p>
+        <p className="font-mono text-xs text-ink-subtle">STACK</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {project.focusTags.map((tag) => (
             <li
@@ -96,6 +107,8 @@ function ProjectPreviewCard({ project }: { project: ProjectCaseStudy }) {
 export default function HomePage() {
   return (
     <div>
+      <JsonLd data={getHomeJsonLd(projects, journalEntries)} />
+
       {/* 1. Intro + Portrait */}
       <section className="border-b border-rule bg-canvas">
         <div className="mx-auto max-w-5xl px-5 pt-14 pb-16 sm:px-8 md:pt-20 md:pb-20">
@@ -115,7 +128,7 @@ export default function HomePage() {
               </p>
 
               <ul
-                aria-label="Core engineering fields"
+                aria-label="Core stack"
                 className="mt-6 flex flex-wrap gap-2"
               >
                 {siteConfig.focusAreas.map((area) => (
@@ -136,18 +149,36 @@ export default function HomePage() {
                   <span>See projects</span>
                   <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </Link>
-                <a
-                  href={`mailto:${siteConfig.email}`}
-                  className="inline-flex h-11 items-center border border-rule-strong bg-surface px-5 text-sm font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent-ink"
-                >
-                  Email me
-                </a>
-                <Link
-                  href="/about"
-                  className="px-2 py-2 text-sm text-ink-subtle underline underline-offset-4 transition-colors duration-150 hover:text-ink"
-                >
-                  More about me
-                </Link>
+                {siteConfig.links.resume ? (
+                  <a
+                    href={siteConfig.links.resume}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 items-center border border-rule-strong bg-surface px-5 text-sm font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent-ink"
+                  >
+                    Resume
+                  </a>
+                ) : null}
+                {siteConfig.links.github ? (
+                  <a
+                    href={siteConfig.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2 py-2 text-sm text-ink-subtle underline underline-offset-4 transition-colors duration-150 hover:text-ink"
+                  >
+                    GitHub
+                  </a>
+                ) : null}
+                {siteConfig.links.linkedin ? (
+                  <a
+                    href={siteConfig.links.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2 py-2 text-sm text-ink-subtle underline underline-offset-4 transition-colors duration-150 hover:text-ink"
+                  >
+                    LinkedIn
+                  </a>
+                ) : null}
               </div>
             </div>
 
@@ -175,13 +206,11 @@ export default function HomePage() {
                           {siteConfig.owner}
                         </p>
                         <p className="font-mono text-xs text-accent-ink">
-                          AI · ML · DL · BACKEND
+                          {siteConfig.role}
                         </p>
                       </div>
                       <p className="font-mono text-xs leading-relaxed text-ink-subtle">
-                        Add image to <code className="text-ink">public/</code>{" "}
-                        and set <code className="text-ink">portrait.src</code> in{" "}
-                        <code className="text-ink">data/site.json</code>.
+                        Add portrait path in <code className="text-ink">data/site.json</code>.
                       </p>
                     </div>
                   )}
@@ -195,7 +224,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Projects — dynamically rendered from data/projects.json */}
+      {/* 2. Projects */}
       <section
         id="work"
         aria-labelledby="work-heading"
@@ -209,14 +238,14 @@ export default function HomePage() {
                 id="work-heading"
                 className="mt-1.5 font-heading text-3xl font-semibold text-ink sm:text-4xl"
               >
-                Things I&apos;ve built
+                Selected work
               </h2>
             </div>
             <Link
               href="/work"
               className="group inline-flex items-center gap-1.5 text-sm text-ink-subtle transition-colors duration-150 hover:text-accent-ink"
             >
-              <span>All case studies</span>
+              <span>All projects</span>
               <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -262,8 +291,8 @@ export default function HomePage() {
                       >
                         <span>
                           {project.confidential
-                            ? "Read high-level summary"
-                            : "Read case study"}
+                            ? "Read summary"
+                            : "Read write-up"}
                         </span>
                         <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                       </Link>
@@ -272,7 +301,7 @@ export default function HomePage() {
                           href="#trace-a-system"
                           className="font-mono text-xs text-signal-ink underline underline-offset-4 hover:text-ink"
                         >
-                          Try interactive demo ↓
+                          Try interactive trace ↓
                         </a>
                       ) : null}
                     </div>
@@ -298,18 +327,17 @@ export default function HomePage() {
           <div className="mx-auto max-w-5xl px-5 sm:px-8">
             <div className="mb-8 max-w-2xl">
               <p className="font-mono text-xs text-signal-ink">
-                INTERACTIVE DEMO · RAGOPS
+                RAGOPS · TRACE WALKTHROUGH
               </p>
               <h2
                 id="trace-demo-heading"
                 className="mt-1.5 font-heading text-3xl font-semibold text-ink sm:text-4xl"
               >
-                See how an AI search bug happens
+                Inspect a RAG request step by step
               </h2>
               <p className="mt-3 text-base leading-relaxed text-pretty text-ink-subtle">
-                An illustrative walkthrough from RAGOps using sample data.
-                Switch between a healthy run, a chunking bug, and missing docs,
-                then click any step to inspect what happened.
+                Switch between a passing run, a chunking bug that still returns
+                200 OK, and an abstention when docs are missing.
               </p>
             </div>
             <SystemTrace embedded />
@@ -317,7 +345,7 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      {/* 4. Notes + About */}
+      {/* 4. Notes + Background */}
       <section
         id="notes"
         aria-labelledby="notes-heading"
@@ -349,7 +377,10 @@ export default function HomePage() {
                   <li key={entry.slug} className="py-5">
                     <Link href={`/journal/${entry.slug}`} className="group block">
                       <p className="font-mono text-xs text-ink-subtle tabular-nums">
-                        {entry.displayDate} · {entry.readingTime}
+                        <time dateTime={entry.publishedAt}>
+                          {entry.displayDate}
+                        </time>{" "}
+                        · {entry.readingTime}
                       </p>
                       <h3 className="mt-1 font-heading text-lg font-medium text-ink transition-colors duration-150 group-hover:text-accent-ink">
                         {entry.title}
@@ -365,7 +396,7 @@ export default function HomePage() {
 
             <div className="space-y-8 lg:col-span-5">
               <div>
-                <p className="font-mono text-xs text-accent-ink">ABOUT ME</p>
+                <p className="font-mono text-xs text-accent-ink">ABOUT</p>
                 <h2 className="mt-1 font-heading text-2xl font-semibold text-ink">
                   Background
                 </h2>
@@ -381,14 +412,14 @@ export default function HomePage() {
                   href="/about"
                   className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent-ink hover:text-ink"
                 >
-                  <span>Full profile &amp; exploring log</span>
+                  <span>Experience, stack &amp; education</span>
                   <ArrowRightIcon className="size-4" />
                 </Link>
               </div>
 
               <div className="border-t border-rule pt-6">
                 <p className="font-mono text-xs text-ink-subtle">
-                  CURRENTLY EXPLORING
+                  CURRENTLY WORKING ON
                 </p>
                 <ul className="mt-3 space-y-2.5 text-sm text-ink">
                   {profileContent.currentlyExploring.slice(0, 4).map((item) => (

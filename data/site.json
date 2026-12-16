@@ -1,30 +1,33 @@
 {
-  "name": "The Systems Atlas",
+  "name": "Software, AI/ML & Backend Engineer",
   "owner": "Darsh Ayde",
-  "role": "AI, ML, Deep Learning & Backend Engineer",
+  "role": "Software, AI/ML & Backend Engineer",
+  "location": "Vadodara, India",
   "siteUrl": "http://localhost:3000",
   "email": "darshayde@gmail.com",
+  "phone": "+917600893566",
   "portrait": {
     "src": "/darsh.jpg",
-    "alt": "Portrait of Darsh Ayde",
-    "caption": "Darsh Ayde · AI / ML / Deep Learning / Backend"
+    "alt": "Portrait of Darsh Ayde, AI/ML and Backend Engineer in Vadodara, India",
+    "caption": "Darsh Ayde · Vadodara, India"
   },
   "links": {
-    "github": null,
-    "linkedin": null,
-    "resume": null
+    "github": "https://github.com/Pixie2468",
+    "linkedin": "https://www.linkedin.com/in/darsh-ayde",
+    "resume": "/resume.pdf",
+    "aplabz": "https://aplabz.in"
   },
   "focusAreas": [
-    "Artificial Intelligence",
-    "Machine Learning",
-    "Deep Learning",
-    "Computer Vision",
-    "Backend Engineering"
+    "Python & Go",
+    "FastAPI & WebSockets",
+    "PyTorch & Computer Vision",
+    "RAG & Graph RAG",
+    "Google Cloud Platform"
   ],
   "hero": {
-    "indexLabel": "AI · ML · DL · BACKEND",
-    "headline": "I build AI, ML & Deep Learning systems — and the backends behind them.",
-    "supportingCopy": "From neural networks, computer vision, and RAG pipelines to APIs, inference services, and cloud infrastructure — focused on making models dependable in real systems."
+    "indexLabel": "VADODARA, INDIA · SOFTWARE & AI/ML",
+    "headline": "I build backend services, AI/ML systems, and data pipelines.",
+    "supportingCopy": "Computer Engineering student at KPGU, Backend AI Engineering Intern at FlyRank AI, and founder of AP Labz. Most of my work is in Python, Go, FastAPI, PyTorch, and GCP."
   },
   "nav": [
     { "href": "/", "label": "Home" },

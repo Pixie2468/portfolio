@@ -52,7 +52,7 @@ export function Navbar() {
             {siteConfig.owner}
           </span>
           <span className="hidden font-mono text-xs text-ink-subtle sm:inline">
-            · AI · ML · DL · Backend
+            · AI/ML &amp; Backend
           </span>
         </Link>
 

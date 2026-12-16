@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CaseStudyView } from "@/components/case-study-view";
+import { JsonLd } from "@/components/json-ld";
 import { getProjectBySlug, projects } from "@/content/projects";
+import { buildPageMetadata, getProjectJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return projects.map((project) => ({
@@ -17,17 +19,24 @@ export async function generateMetadata({
   const project = getProjectBySlug(slug);
 
   if (!project) {
-    return { title: "Case study not found" };
+    return buildPageMetadata({
+      title: "Project Not Found",
+      description: "The requested project page could not be found.",
+      path: `/work/${slug}`,
+      noIndex: true,
+    });
   }
 
-  return {
+  return buildPageMetadata({
     title: project.title,
-    description: project.tagline,
-    openGraph: {
-      title: `${project.title} — Engineering Case Study`,
-      description: project.summary,
-    },
-  };
+    description: project.summary.length >= 90 ? project.summary : `${project.tagline} ${project.summary}`,
+    path: `/work/${project.slug}`,
+    type: "article",
+    keywords: project.keywords ?? project.focusTags,
+    section: project.category,
+    tags: project.focusTags,
+    hasSegmentOgImage: true,
+  });
 }
 
 async function CaseStudyContent({
@@ -40,7 +49,12 @@ async function CaseStudyContent({
     notFound();
   }
 
-  return <CaseStudyView project={project} />;
+  return (
+    <>
+      <JsonLd data={getProjectJsonLd(project)} />
+      <CaseStudyView project={project} />
+    </>
+  );
 }
 
 function CaseStudyFallback() {

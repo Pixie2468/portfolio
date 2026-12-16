@@ -3,24 +3,37 @@ import { journalEntries } from "@/content/journal";
 import { projects } from "@/content/projects";
 import { siteConfig } from "@/content/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/work", "/journal", "/about", "/contact"].map(
-    (route) => ({
-      url: `${siteConfig.siteUrl}${route}`,
-      changeFrequency: "monthly" as const,
-      priority: route === "" ? 1 : 0.8,
-    }),
-  );
+const SITE_LAST_MODIFIED = "2026-12-16";
 
-  const projectRoutes = projects.map((project) => ({
+export default function sitemap(): MetadataRoute.Sitemap {
+  const staticRoutes: MetadataRoute.Sitemap = [
+    {
+      url: siteConfig.siteUrl,
+      lastModified: SITE_LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 1,
+      ...(siteConfig.portrait.src
+        ? { images: [`${siteConfig.siteUrl}${siteConfig.portrait.src}`] }
+        : {}),
+    },
+    ...["/work", "/journal", "/about", "/contact"].map((route) => ({
+      url: `${siteConfig.siteUrl}${route}`,
+      lastModified: SITE_LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+  ];
+
+  const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${siteConfig.siteUrl}/work/${project.slug}`,
+    lastModified: SITE_LAST_MODIFIED,
     changeFrequency: "monthly" as const,
     priority: 0.9,
   }));
 
-  const journalRoutes = journalEntries.map((entry) => ({
+  const journalRoutes: MetadataRoute.Sitemap = journalEntries.map((entry) => ({
     url: `${siteConfig.siteUrl}/journal/${entry.slug}`,
-    lastModified: entry.publishedAt,
+    lastModified: entry.updatedAt ?? entry.publishedAt,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

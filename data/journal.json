@@ -2,44 +2,52 @@
   {
     "slug": "why-rag-fails-quietly",
     "index": "01",
-    "title": "Why RAG pipelines fail quietly — and how span boundaries expose them",
+    "title": "Why RAG pipelines fail quietly (and how five-stage tracing catches it)",
     "category": "Observability",
     "publishedAt": "2026-11-18",
+    "updatedAt": "2026-12-10",
     "displayDate": "Nov 2026",
-    "readingTime": "5 min read",
-    "standfirst": "Most retrieval bugs do not throw exceptions. They return HTTP 200 alongside a fluent answer built from the wrong paragraph.",
+    "readingTime": "4 min read",
+    "standfirst": "Most retrieval bugs don't throw a 500 error. They return 200 OK with a smooth answer built from the wrong chunk.",
+    "keywords": [
+      "RAG observability",
+      "LLM tracing",
+      "hybrid-vector retrieval",
+      "RAGOps",
+      "RAG evaluation"
+    ],
     "relatedProjectSlug": "ragops",
     "sections": [
       {
-        "heading": "HTTP 200 is a weak signal for probabilistic systems",
+        "heading": "A 200 OK doesn't tell you if retrieval worked",
         "paragraphs": [
-          "In conventional backend engineering, a failure usually leaves a sharp edge: a non-2xx response, a stack trace, a timeout, or a failed schema check. Retrieval-Augmented Generation removes that comfort.",
-          "A pipeline can execute cleanly, stay inside latency budgets, return well-formatted prose, and still mislead the reader because one upstream chunk was stale, mis-ranked, or clipped away during prompt assembly."
+          "In a normal REST API, broken code leaves an obvious trail: a non-2xx status code, a Python traceback, or a Postgres timeout. With RAG, everything can return 200 OK inside your latency budget and still give the user a completely wrong policy or fact.",
+          "Usually the model isn't even inventing nonsense out of thin air. A fixed-width splitter clipped a sentence right before an exception clause, hybrid search ranked a stale document higher, or prompt trimming dropped the neighbor chunk that carried the actual condition."
         ]
       },
       {
-        "heading": "Decomposing one request into inspectable spans",
+        "heading": "Splitting one request into five inspectable stages",
         "paragraphs": [
-          "The most practical shift when debugging RAG is stopping the habit of inspecting only the input question and final output. Once you split execution into explicit stages — query normalization, retrieval, context processing, generation, and evaluation — failures stop feeling mysterious."
+          "While building RAGOps, the biggest debugging jump came from stopping the habit of only logging the user question and final answer. Once a run is broken into explicit parent-child spans, you know where to look in ten seconds:"
         ],
         "bullets": [
-          "If the right source never appears in retrieval, tuning the system prompt wastes time.",
-          "If the right source appears in retrieval but vanishes before generation, the bug lives in chunk trimming or deduplication.",
-          "If the right source enters the prompt cleanly and the answer still contradicts it, the issue belongs to grounding or model behavior."
+          "If the right passage never showed up in hybrid-vector retrieval, rewriting the system prompt won't fix anything.",
+          "If the passage was retrieved with a high score but vanished before generation, check your context trimmer or deduplication.",
+          "If the right passage made it into the prompt and the output still violated source-policy citations, you have a grounding or model issue."
         ],
         "codeBlock": {
-          "label": "ILLUSTRATIVE TRACE SHAPE",
-          "code": "trace_id: \"demo-trc-01a4f\"\n├─ 01.query       (normalized input, pipeline version)\n├─ 02.retrieval   (candidate IDs, similarity scores, index tag)\n├─ 03.context     (kept vs. dropped chunks, token budget)\n├─ 04.generation  (model tag, finish reason, output text)\n├─ 05.evaluation  (grounding flag, coverage check, rationale)\n└─ 06.persist     (CLI queryable + dashboard timeline)"
+          "label": "TRACE SPAN LAYOUT",
+          "code": "trace_id: \"trc-01a4f\"\n├─ 01.query      (normalized input, pipeline tag)\n├─ 02.retrieve   (hybrid-vector IDs, rank scores, index version)\n├─ 03.context    (kept vs. dropped chunks, token budget)\n├─ 04.generate   (model tag, latency, citation markers)\n└─ 05.evaluate   (policy check, grounding flag -> approval queue)"
         }
       },
       {
-        "heading": "Why evaluation belongs beside evidence",
+        "heading": "Keep evaluation flags next to the evidence",
         "paragraphs": [
-          "Automated evaluators are useful as triage instruments, not as unquestioned judges. Showing a grounding warning directly next to the assembled context lets an engineer confirm in seconds whether the model hallucinated or the corpus simply lacked coverage."
+          "Automated evals are useful for triaging hundreds of runs, not as blind pass/fail truth. Whenever RAGOps flags a citation mismatch or low retrieval coverage, showing that verdict right beside the exact chunks lets you verify the root cause immediately and route uncertain outputs to a human-approval queue."
         ],
         "callout": {
-          "label": "ENGINEERING TAKEAWAY",
-          "text": "Treat abstention on missing context as a distinct, observable outcome. If safe fallbacks blend silently into healthy runs, corpus gaps stay invisible."
+          "label": "PRACTICAL RULE",
+          "text": "Log abstentions separately from healthy runs. If your fallback message blends into 200 OK metrics, missing documentation stays invisible."
         }
       }
     ]
@@ -47,36 +55,46 @@
   {
     "slug": "beyond-the-demo-ai-architecture",
     "index": "02",
-    "title": "The gap between an AI demo and a reliable backend service",
+    "title": "Wiring FastAPI, Go, and FalkorDB for persistent Graph RAG",
     "category": "AI Systems",
     "publishedAt": "2026-10-29",
+    "updatedAt": "2026-12-02",
     "displayDate": "Oct 2026",
     "readingTime": "4 min read",
-    "standfirst": "A compelling prototype proves a model can solve the happy path. Production engineering starts where retries, timeouts, and vague inputs begin.",
-    "relatedProjectSlug": "nourisher",
+    "standfirst": "Flat chat history and top-k vector chunks break down once an assistant needs to remember connected entities across sessions.",
+    "keywords": [
+      "Graph RAG",
+      "FalkorDB",
+      "FastAPI",
+      "Go backend",
+      "Vertex AI Gemini",
+      "WebSockets"
+    ],
+    "relatedProjectSlug": "dearai-backend",
     "sections": [
       {
-        "heading": "Demos hide the edges of the graph",
+        "heading": "Where plain vector retrieval falls short in chat",
         "paragraphs": [
-          "Weekend prototypes optimize for one goal: showing what happens when inputs are clean, upstream APIs are fast, and a single developer knows which questions to ask. Turning that idea into dependable software demands respecting every boundary around the model."
+          "Most LLM demos keep memory in an array of recent messages or dump past turns into a vector table. That works for quick Q&A, but multi-session assistants quickly lose track of how people, preferences, and past events connect to each other.",
+          "In DearAI Backend, moving conversational memory into FalkorDB as a property graph let us traverse relationships around an active user or topic instead of guessing from isolated text embeddings."
         ]
       },
       {
-        "heading": "Boring backend patterns still carry most of the weight",
+        "heading": "Keeping transport, auth, and model calls separate",
         "paragraphs": [
-          "When wiring LLMs or retrieval stores into user-facing products, the hardest regressions are rarely exotic math problems. They are classic systems issues wearing new labels."
+          "Once you run a real-time conversational backend with Vertex AI (Gemini), most bugs come from boring systems boundaries rather than the model itself:"
         ],
         "bullets": [
-          "Input validation and request budgets prevent runaway token bills and malformed prompts.",
-          "Separating document ingestion from interactive queries keeps slow parsing out of user latency paths.",
-          "Explicit timeout and fallback behavior keeps external API hiccups from freezing the interface.",
-          "Versioned prompts and configurations make rollbacks straightforward when output quality drifts."
+          "Validate JWTs at the WebSocket handshake so graph reads and writes stay strictly scoped to the session.",
+          "Keep graph traversal depth bounded so assembling context for Gemini doesn't blow up turn latency.",
+          "Handle reconnects, timeouts, and upstream model errors explicitly in FastAPI and Go instead of freezing the socket.",
+          "Separate reading context from updating graph edges so users don't wait on background writes."
         ]
       },
       {
-        "heading": "Design for inspectability early",
+        "heading": "Why the backend boundary matters",
         "paragraphs": [
-          "Even lightweight structured logging pays for itself the first time an unexpected answer shows up. You do not need a massive observability cluster on day one — just disciplined stage boundaries and enough recorded context to reproduce what happened."
+          "Keeping orchestration in typed Python and Go code makes the LLM swappable and the system debuggable. If a reply looks off, you can inspect the exact FalkorDB subgraph queried for that turn."
         ]
       }
     ]
@@ -84,29 +102,37 @@
   {
     "slug": "designing-developer-tools-with-two-surfaces",
     "index": "03",
-    "title": "Pairing a CLI and a web dashboard without duplicating logic",
+    "title": "Building a CLI and a web dashboard over one trace schema",
     "category": "Infrastructure",
     "publishedAt": "2026-10-08",
+    "updatedAt": "2026-11-24",
     "displayDate": "Oct 2026",
-    "readingTime": "4 min read",
-    "standfirst": "Terminals excel at speed and repeatability; visual interfaces excel at reading dense context. Keeping them aligned starts with the data contract.",
+    "readingTime": "3 min read",
+    "standfirst": "A terminal CLI wins when you're iterating fast; a browser UI wins when you need to read five retrieved chunks side by side.",
+    "keywords": [
+      "CLI design",
+      "developer tools",
+      "observability dashboard",
+      "RAGOps",
+      "Python tooling"
+    ],
     "relatedProjectSlug": "ragops",
     "sections": [
       {
-        "heading": "Each surface solves a different debugging moment",
+        "heading": "Two tools for two different debugging loops",
         "paragraphs": [
-          "When iterating on a chunking tweak or prompt edit, leaving the editor to click through five browser views creates friction. A crisp CLI command makes tight feedback loops effortless.",
-          "Conversely, reading long retrieved passages side by side with stage timings and evaluation notes feels cramped in a narrow terminal pane. That is where a calm, scannable web timeline earns its keep."
+          "When I'm tweaking a chunker or testing a retrieval change in Python, switching to a browser and clicking through tabs kills momentum. Running `ragops inspect <trace-id>` in the terminal gives an instant span breakdown right inside the editor loop.",
+          "On the flip side, reading three long source documents alongside stage latency bars and human-approval notes is painful in an 80-column terminal. That's where the web dashboard actually earns its place."
         ]
       },
       {
-        "heading": "Make the trace contract the single source of truth",
+        "heading": "Don't compute metrics twice",
         "paragraphs": [
-          "The trap in building two surfaces is letting the CLI compute metrics one way while the dashboard formats or aggregates them another. As soon as two views disagree on the same run, engineers stop trusting both."
+          "The fastest way to break trust in an internal tool is computing latency totals or grounding verdicts differently in the CLI than in the dashboard. Keeping span ingestion, evaluation logic, and summary calculations in one core layer guarantees both views always show the exact same numbers."
         ],
         "callout": {
-          "label": "DESIGN PRINCIPLE",
-          "text": "Keep ingestion, evaluation verdicts, and summary statistics in one shared layer; let the CLI and dashboard remain thin, opinionated views over identical trace records."
+          "label": "RULE OF THUMB",
+          "text": "Put all trace parsing and evaluation scoring in one shared backend module; treat both the CLI and web UI as thin viewers over the same JSON contract."
         }
       }
     ]
@@ -114,25 +140,33 @@
   {
     "slug": "engineering-under-nda-constraints",
     "index": "04",
-    "title": "Documenting real-time ML systems responsibly under an NDA",
+    "title": "Writing about real-time CCTV vision systems under an NDA",
     "category": "Notes",
     "publishedAt": "2026-09-19",
+    "updatedAt": "2026-11-12",
     "displayDate": "Sep 2026",
     "readingTime": "3 min read",
-    "standfirst": "Confidentiality does not require silence, and credibility never justifies leaking proprietary details. Good technical judgment respects the boundary.",
+    "standfirst": "You can explain how you think about latency, ResNet models, and GCP warehousing without leaking a single client detail.",
+    "keywords": [
+      "computer vision NDA",
+      "CCTV monitoring",
+      "CNN ResNet",
+      "GCP data warehouse",
+      "real-time ML"
+    ],
     "relatedProjectSlug": "cctv-monitoring",
     "sections": [
       {
-        "heading": "Principles travel better than screenshots",
+        "heading": "Explain the constraints, skip the proprietary details",
         "paragraphs": [
-          "When a project involves real-world operational environments — such as continuous visual monitoring — disclosing camera layouts, datasets, or internal implementation specifics is both unethical and unnecessary.",
-          "What fellow engineers actually want to understand is how you think about constraints: separating inference from alerting rules, planning for environmental drift, and weighing false positives against operator attention."
+          "Working on a multi-location CCTV platform for worker-activity, fire, and crowd detection teaches a lot about real-time ML: noisy lighting, false-positive fatigue, inference throughput, and backing up video telemetry into a centralized GCP data warehouse.",
+          "None of that requires showing client camera feeds, facility names, model weights, or internal schemas. Explaining how you separate CNN/ResNet inference from alerting rules and historical warehousing already communicates the real engineering work."
         ]
       },
       {
-        "heading": "Clear labeling builds trust",
+        "heading": "Be explicit about what is redacted",
         "paragraphs": [
-          "Calling a case study anonymized upfront — and explicitly marking redacted boundaries in diagrams — sets honest expectations. It shows that you take both technical rigor and confidentiality commitments seriously."
+          "Marking NDA boundaries clearly on case studies and diagrams sets honest expectations upfront. Hiring managers and clients care just as much about whether you respect confidentiality as they do about the models you built."
         ]
       }
     ]

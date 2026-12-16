@@ -33,7 +33,7 @@ export function WorkArchiveClient({
     <div>
       <div
         role="group"
-        aria-label="Filter case studies by engineering domain"
+        aria-label="Filter projects by area"
         className="flex flex-wrap items-center gap-2 border-b border-rule pb-6"
       >
         <button
@@ -47,7 +47,7 @@ export function WorkArchiveClient({
               : "border-rule bg-surface text-ink-subtle hover:border-rule-strong hover:text-ink",
           )}
         >
-          All domains
+          All
         </button>
 
         {domains.map((domain) => {
@@ -86,7 +86,7 @@ export function WorkArchiveClient({
               <div className="lg:col-span-5">
                 <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-subtle tabular-nums">
                   <span className={cn("font-medium", tone.inkTextClass)}>
-                    CASE {project.index}
+                    {project.index}
                   </span>
                   <span>/</span>
                   <span>{project.category}</span>
@@ -117,7 +117,9 @@ export function WorkArchiveClient({
                     href={`/work/${project.slug}`}
                     className="group inline-flex items-center gap-2 bg-accent px-4 py-2.5 text-sm font-medium text-surface transition-colors duration-150 hover:bg-accent-ink"
                   >
-                    <span>Open case study</span>
+                    <span>
+                      {project.confidential ? "Read summary" : "Read write-up"}
+                    </span>
                     <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </Link>
                   {project.hasInteractiveTrace ? (
@@ -125,7 +127,7 @@ export function WorkArchiveClient({
                       href={`/work/${project.slug}#interactive-trace`}
                       className="font-mono text-xs text-signal-ink underline underline-offset-4 hover:text-ink"
                     >
-                      Jump to trace demo
+                      Interactive trace
                     </Link>
                   ) : null}
                 </div>
