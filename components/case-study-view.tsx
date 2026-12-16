@@ -28,7 +28,7 @@ const TOC_ITEMS = [
 
 export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
   const { previous, next } = getAdjacentProjects(project.slug);
-  const tone = getProjectTone(project.slug);
+  const tone = getProjectTone(project.slug, project.accentTone);
 
   return (
     <article className="pb-20">
@@ -230,7 +230,8 @@ export function CaseStudyView({ project }: { project: ProjectCaseStudy }) {
                 </h2>
               </div>
               <ArchitectureDiagram
-                kind={project.diagramKind}
+                kind={project.diagramKind ?? "auto"}
+                layers={project.approach.layers}
                 caption={project.diagramCaption}
               />
             </section>

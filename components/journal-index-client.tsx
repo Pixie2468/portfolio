@@ -1,22 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { JournalEntry } from "@/content/journal";
 import { JOURNAL_CATEGORY_TONES } from "@/lib/atlas-colors";
 import { cn } from "@/lib/cn";
 import { ArrowRightIcon } from "./icons";
 
-const CATEGORIES = [
-  "All",
-  "Observability",
-  "AI Systems",
-  "Infrastructure",
-  "Notes",
-] as const;
-
 export function JournalIndexClient({ entries }: { entries: JournalEntry[] }) {
-  const [selected, setSelected] = useState<(typeof CATEGORIES)[number]>("All");
+  const [selected, setSelected] = useState<string>("All");
+
+  const categories = useMemo(
+    () => ["All", ...Array.from(new Set(entries.map((entry) => entry.category)))],
+    [entries],
+  );
 
   const visibleEntries =
     selected === "All"
@@ -30,7 +27,7 @@ export function JournalIndexClient({ entries }: { entries: JournalEntry[] }) {
         aria-label="Filter journal entries by category"
         className="flex flex-wrap items-center gap-2 border-b border-rule pb-6"
       >
-        {CATEGORIES.map((category) => {
+        {categories.map((category) => {
           const active = selected === category;
           return (
             <button

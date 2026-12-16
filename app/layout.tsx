@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     template: `%s · ${siteConfig.owner}`,
   },
   description:
-    "Personal engineering portfolio of Darsh Ayde — building AI/ML systems, RAG observability tools, backend infrastructure, and software that works beyond the demo.",
+    "Portfolio of Darsh Ayde — AI, Machine Learning, Deep Learning, and Backend engineering projects, case studies, and technical notes.",
   authors: [{ name: siteConfig.owner }],
   keywords: [
     "Darsh Ayde",

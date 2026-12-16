@@ -44,12 +44,16 @@ const INK_TONE: AtlasTone = {
   dotClass: "bg-ink",
 };
 
-export const DOMAIN_TONES: Record<SystemDomainId, AtlasTone> = {
+export const DOMAIN_TONES: Record<string, AtlasTone> = {
   intelligence: COBALT_TONE,
   systems: COBALT_TONE,
   infrastructure: INK_TONE,
   products: VERMILION_TONE,
 };
+
+export function getDomainTone(domain: SystemDomainId | string): AtlasTone {
+  return DOMAIN_TONES[domain] ?? COBALT_TONE;
+}
 
 export const PROJECT_TONES: Record<string, AtlasTone> = {
   ragops: COBALT_TONE,
@@ -58,7 +62,19 @@ export const PROJECT_TONES: Record<string, AtlasTone> = {
   "ap-labz": INK_TONE,
 };
 
-export function getProjectTone(slug: string): AtlasTone {
+export function getProjectTone(
+  slug: string,
+  accentTone?: "accent" | "signal" | "ink",
+): AtlasTone {
+  if (accentTone === "signal") {
+    return VERMILION_TONE;
+  }
+  if (accentTone === "ink") {
+    return INK_TONE;
+  }
+  if (accentTone === "accent") {
+    return COBALT_TONE;
+  }
   return PROJECT_TONES[slug] ?? COBALT_TONE;
 }
 

@@ -51,14 +51,14 @@ export default function OpenGraphImage() {
           </div>
           <div
             style={{
-              fontSize: "62px",
+              fontSize: "58px",
               fontWeight: 700,
-              lineHeight: 1.06,
+              lineHeight: 1.08,
               maxWidth: "980px",
               color: "#171C19",
             }}
           >
-            Building intelligent systems that work beyond the demo.
+            AI, ML &amp; Deep Learning systems — and the backends behind them.
           </div>
         </div>
 

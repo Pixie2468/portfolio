@@ -11,37 +11,43 @@ interface SystemTraceProps {
   embedded?: boolean;
 }
 
-const SCENARIO_STYLES = {
-  grounded: {
+const TONE_STYLES = {
+  ok: {
     activeBtn: "border-accent bg-accent text-surface",
     outcomeBadge: "border-accent/40 bg-highlight text-accent-ink",
   },
-  "bad-chunking": {
+  error: {
     activeBtn: "border-signal bg-signal text-surface",
     outcomeBadge: "border-signal/40 bg-signal-wash text-signal-ink",
   },
-  "low-context": {
+  warn: {
     activeBtn: "border-ink bg-ink text-surface",
     outcomeBadge: "border-rule-strong bg-surface-muted text-ink",
   },
 } as const;
 
 export function SystemTrace({ embedded = false }: SystemTraceProps) {
-  const [scenarioId, setScenarioId] = useState<
-    "grounded" | "bad-chunking" | "low-context"
-  >("bad-chunking");
-  const [stageIndex, setStageIndex] = useState(1);
+  const defaultScenario =
+    traceScenarios.find((item) => item.id === "bad-chunking") ??
+    traceScenarios[0];
+  const [scenarioId, setScenarioId] = useState<string>(
+    defaultScenario?.id ?? "",
+  );
+  const [stageIndex, setStageIndex] = useState(
+    defaultScenario?.id === "bad-chunking" ? 1 : 0,
+  );
   const prefersReducedMotion = useReducedMotion();
 
   const scenario =
     traceScenarios.find((item) => item.id === scenarioId) ?? traceScenarios[0];
+  if (!scenario || scenario.stages.length === 0) {
+    return null;
+  }
   const stage = scenario.stages[stageIndex] ?? scenario.stages[0];
   const maxStageMs = Math.max(...scenario.stages.map((item) => item.durationMs));
-  const scenarioStyle = SCENARIO_STYLES[scenario.id];
+  const scenarioStyle = TONE_STYLES[scenario.outcomeTone] ?? TONE_STYLES.ok;
 
-  function handleScenarioChange(
-    nextId: "grounded" | "bad-chunking" | "low-context",
-  ) {
+  function handleScenarioChange(nextId: string) {
     setScenarioId(nextId);
     setStageIndex(nextId === "bad-chunking" ? 1 : 0);
   }
@@ -90,7 +96,7 @@ export function SystemTrace({ embedded = false }: SystemTraceProps) {
         >
           {traceScenarios.map((item) => {
             const active = item.id === scenario.id;
-            const style = SCENARIO_STYLES[item.id];
+            const style = TONE_STYLES[item.outcomeTone] ?? TONE_STYLES.ok;
             return (
               <button
                 key={item.id}

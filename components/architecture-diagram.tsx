@@ -1,13 +1,15 @@
 import type { ProjectDiagramKind } from "@/content/projects";
 
 interface ArchitectureDiagramProps {
-  kind: ProjectDiagramKind;
+  kind?: ProjectDiagramKind;
+  layers?: Array<{ label: string; detail: string }>;
   caption?: string;
   compact?: boolean;
 }
 
 export function ArchitectureDiagram({
-  kind,
+  kind = "auto",
+  layers = [],
   caption,
   compact = false,
 }: ArchitectureDiagramProps) {
@@ -18,6 +20,7 @@ export function ArchitectureDiagram({
         {kind === "nourisher" ? <NourisHerDiagram /> : null}
         {kind === "cctv" ? <CctvDiagram /> : null}
         {kind === "ap-labz" ? <ApLabzDiagram /> : null}
+        {kind === "auto" ? <AutoLayersDiagram layers={layers} /> : null}
       </div>
       {caption && !compact ? (
         <figcaption className="mt-3 font-mono text-xs leading-relaxed text-ink-subtle">
@@ -25,6 +28,93 @@ export function ArchitectureDiagram({
         </figcaption>
       ) : null}
     </figure>
+  );
+}
+
+function AutoLayersDiagram({
+  layers,
+}: {
+  layers: Array<{ label: string; detail: string }>;
+}) {
+  const items = layers.slice(0, 4);
+  if (items.length === 0) {
+    return <ApLabzDiagram />;
+  }
+
+  return (
+    <svg
+      viewBox="0 0 640 210"
+      role="img"
+      aria-label={`System architecture layers: ${items.map((i) => i.label).join(", ")}`}
+      className="block h-auto w-full"
+    >
+      {items.map((layer, index) => {
+        const width = 132;
+        const gap = 16;
+        const startX = Math.round(
+          (640 - (items.length * width + (items.length - 1) * gap)) / 2,
+        );
+        const x = startX + index * (width + gap);
+        const highlight = index === 1;
+        return (
+          <g key={layer.label}>
+            <rect
+              x={x}
+              y={54}
+              width={width}
+              height="82"
+              fill={highlight ? "#E6EEFC" : "#FFFDF8"}
+              stroke={highlight ? "#1A47C4" : "#C9C2B4"}
+              strokeWidth="1.25"
+            />
+            <text
+              x={x + 12}
+              y={76}
+              fontSize="10"
+              fill="#163B9E"
+              className="font-mono"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </text>
+            <text
+              x={x + 12}
+              y={98}
+              fontSize="12"
+              fontWeight="600"
+              fill="#171C19"
+              className="font-heading"
+            >
+              {layer.label.slice(0, 16)}
+            </text>
+            <text
+              x={x + 12}
+              y={116}
+              fontSize="9"
+              fill="#525A55"
+              className="font-mono"
+            >
+              system layer
+            </text>
+            {index < items.length - 1 ? (
+              <g>
+                <line
+                  x1={x + width}
+                  y1={95}
+                  x2={x + width + gap}
+                  y2={95}
+                  stroke="#1A47C4"
+                  strokeWidth="1.25"
+                />
+                <polygon
+                  points={`${x + width + gap},95 ${x + width + gap - 5},91 ${x + width + gap - 5},99`}
+                  fill="#1A47C4"
+                />
+              </g>
+            ) : null}
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 

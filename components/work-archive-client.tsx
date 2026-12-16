@@ -1,28 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ProjectCaseStudy } from "@/content/projects";
-import type { SystemDomainId } from "@/content/systems-map";
-import { DOMAIN_TONES, getProjectTone } from "@/lib/atlas-colors";
+import { getDomainTone, getProjectTone } from "@/lib/atlas-colors";
 import { cn } from "@/lib/cn";
 import { ArchitectureDiagram } from "./architecture-diagram";
 import { ArrowRightIcon, LockIcon } from "./icons";
 
-const DOMAIN_FILTERS: Array<{ id: "all" | SystemDomainId; label: string }> = [
-  { id: "all", label: "All domains" },
-  { id: "intelligence", label: "Intelligence" },
-  { id: "systems", label: "Systems" },
-  { id: "infrastructure", label: "Infrastructure" },
-  { id: "products", label: "Products" },
-];
+function formatDomainLabel(domain: string): string {
+  return domain.charAt(0).toUpperCase() + domain.slice(1);
+}
 
 export function WorkArchiveClient({
   projects,
 }: {
   projects: ProjectCaseStudy[];
 }) {
-  const [filter, setFilter] = useState<"all" | SystemDomainId>("all");
+  const [filter, setFilter] = useState<string>("all");
+
+  const domains = useMemo(
+    () => Array.from(new Set(projects.flatMap((project) => project.domains))),
+    [projects],
+  );
 
   const visibleProjects =
     filter === "all"
@@ -36,25 +36,37 @@ export function WorkArchiveClient({
         aria-label="Filter case studies by engineering domain"
         className="flex flex-wrap items-center gap-2 border-b border-rule pb-6"
       >
-        {DOMAIN_FILTERS.map((item) => {
-          const active = filter === item.id;
-          const tone = item.id === "all" ? null : DOMAIN_TONES[item.id];
+        <button
+          type="button"
+          aria-pressed={filter === "all"}
+          onClick={() => setFilter("all")}
+          className={cn(
+            "inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors duration-150",
+            filter === "all"
+              ? "border-ink bg-ink text-surface"
+              : "border-rule bg-surface text-ink-subtle hover:border-rule-strong hover:text-ink",
+          )}
+        >
+          All domains
+        </button>
+
+        {domains.map((domain) => {
+          const active = filter === domain;
+          const tone = getDomainTone(domain);
           return (
             <button
-              key={item.id}
+              key={domain}
               type="button"
               aria-pressed={active}
-              onClick={() => setFilter(item.id)}
+              onClick={() => setFilter(domain)}
               className={cn(
                 "inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors duration-150",
                 active
-                  ? tone
-                    ? `${tone.bgClass} border-ink text-surface`
-                    : "border-ink bg-ink text-surface"
+                  ? `${tone.bgClass} border-ink text-surface`
                   : "border-rule bg-surface text-ink-subtle hover:border-rule-strong hover:text-ink",
               )}
             >
-              <span>{item.label}</span>
+              {formatDomainLabel(domain)}
             </button>
           );
         })}
@@ -62,7 +74,7 @@ export function WorkArchiveClient({
 
       <div className="mt-10 space-y-14">
         {visibleProjects.map((project) => {
-          const tone = getProjectTone(project.slug);
+          const tone = getProjectTone(project.slug, project.accentTone);
           return (
             <article
               key={project.slug}
@@ -121,7 +133,8 @@ export function WorkArchiveClient({
 
               <div className="lg:col-span-7">
                 <ArchitectureDiagram
-                  kind={project.diagramKind}
+                  kind={project.diagramKind ?? "auto"}
+                  layers={project.approach.layers}
                   caption={project.diagramCaption}
                 />
               </div>

@@ -1,0 +1,36 @@
+{
+  "name": "The Systems Atlas",
+  "owner": "Darsh Ayde",
+  "role": "AI, ML, Deep Learning & Backend Engineer",
+  "siteUrl": "http://localhost:3000",
+  "email": "darshayde@gmail.com",
+  "portrait": {
+    "src": "/darsh.jpg",
+    "alt": "Portrait of Darsh Ayde",
+    "caption": "Darsh Ayde · AI / ML / Deep Learning / Backend"
+  },
+  "links": {
+    "github": null,
+    "linkedin": null,
+    "resume": null
+  },
+  "focusAreas": [
+    "Artificial Intelligence",
+    "Machine Learning",
+    "Deep Learning",
+    "Computer Vision",
+    "Backend Engineering"
+  ],
+  "hero": {
+    "indexLabel": "AI · ML · DL · BACKEND",
+    "headline": "I build AI, ML & Deep Learning systems — and the backends behind them.",
+    "supportingCopy": "From neural networks, computer vision, and RAG pipelines to APIs, inference services, and cloud infrastructure — focused on making models dependable in real systems."
+  },
+  "nav": [
+    { "href": "/", "label": "Home" },
+    { "href": "/work", "label": "Work" },
+    { "href": "/journal", "label": "Notes" },
+    { "href": "/about", "label": "About" },
+    { "href": "/contact", "label": "Contact" }
+  ]
+}
